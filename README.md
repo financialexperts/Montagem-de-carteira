@@ -14,7 +14,7 @@ Não tem build nem instalação: é uma página `.html` + alguns arquivos `.js` 
 ## Como usar na aula
 
 1. **O professor**, no computador do projetor, entra com a conta dele, toca em **Professor** (embaixo da página) e digita a senha. Aparece a tela do projetor, com o QR code e o endereço.
-2. **Os alunos** apontam a câmera para o QR code, entram com a conta, conferem o nome e escolhem o grupo que o professor falou. Os grupos aparecem no projetor conforme eles chegam.
+2. **Os alunos** apontam a câmera para o QR code, entram com a conta, conferem o nome e escolhem o grupo que o professor falou. Os grupos aparecem no projetor conforme eles chegam. Para quem está no fundo da sala, **Ampliar o QR code** abre ele bem grande, com a contagem de quem já entrou.
 3. **Cada grupo monta as 2 carteiras.** Se quiser, o professor põe um tempo (5, 10 ou 15 minutos, com um botão de +1 min). Quando o tempo acaba, o jogo avisa, mas não trava ninguém.
 4. **Um aluno do grupo toca em Enviar as carteiras.** O grupo ganha o carimbo "Enviou" no projetor. Até o resultado sair, dá para voltar e mudar.
 5. **O professor toca em Revelar o resultado.** A contagem começa em todos os aparelhos juntos.

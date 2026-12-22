@@ -17,6 +17,7 @@
   // O endereço que a turma digita. Se ele mudar, o frontend/img/qr-entrada.svg
   // também precisa mudar (o README diz como).
   var ENDERECO = "financialexperts.github.io/Montagem-de-carteira";
+  var QR = '<img src="frontend/img/qr-entrada.svg" width="232" height="232" alt="QR code para entrar no jogo">';
   var TEMPOS = [5, 10, 15];        // os botões do tempo, em minutos
 
   var lugar = null;
@@ -26,15 +27,19 @@
 
   function q(s) { return lugar.querySelector(s); }
 
+  // o endereço, que só quebra de linha na barra
+  function endereco(classe) { return '<p class="' + classe + '"><span>' + ENDERECO.replace("/", "/<wbr><span>") + "</span></span></p>"; }
+
   function montar(section, aoMudar) {
     lugar = section;
     depois = aoMudar;
     lugar.innerHTML = '<div class="telao">' +
       '<div class="telao__topo">' +
-        '<section class="telao__entrar card"><img class="telao__qr" src="frontend/img/qr-entrada.svg" width="232" height="232" alt="QR code para entrar no jogo">' +
+        '<section class="telao__entrar card"><div class="telao__qr">' + QR + "</div>" +
           '<div class="telao__como"><p class="card__kicker intro__tag">' + I.svg("pessoas") + '<span>Para entrar</span></p>' +
-          '<h1 id="telao-title" tabindex="-1"></h1><p class="telao__end"><span>' + ENDERECO.replace("/", "/<wbr><span>") + "</span></span></p>" +
-          '<button class="btn btn--ghost btn--sm glass" type="button" data-telao="copiar">' + I.svg("copiar") + "<span>Copiar o endereço</span></button></div></section>" +
+          '<h1 id="telao-title" tabindex="-1"></h1>' + endereco("telao__end") +
+          '<div class="telao__botoes"><button class="btn btn--ghost btn--sm glass" type="button" data-telao="ampliar">' + I.svg("ampliar") + "Ampliar o QR code</button>" +
+          '<button class="btn btn--ghost btn--sm glass" type="button" data-telao="copiar">' + I.svg("copiar") + "<span>Copiar o endereço</span></button></div></div></section>" +
         '<section class="telao__tempo card" aria-label="Tempo da partida"><p class="telao__rotulo">Tempo para montar</p><div class="telao__relogio"></div><div class="telao__tempos"></div></section>' +
       "</div>" +
       '<div class="telao__grupos"></div>' +
@@ -104,14 +109,20 @@
 
     var enviaram = e.grupos.filter(function (g) { return g.enviou; }).length;
     var podem = e.grupos.filter(function (g) { return g.compete; }).length;
-    var alunos = e.grupos.reduce(function (s, g) { return s + g.membros.length; }, 0);
+    var alunos = quantos(e);
     Pecas.pintar(q(".telao__estado"), ninguem ? "<b>Esperando a turma…</b><span>Os grupos aparecem aqui assim que alguém entrar.</span>"
       : "<b>" + enviaram + " de " + F.qtd(e.grupos.length, "grupo enviou", "grupos enviaram") + "</b><span>" + F.qtd(alunos, "aluno", "alunos") + " no jogo</span>");
     var b = q('[data-telao="revelar"]');
     b.disabled = !podem;
     b.title = podem ? "" : "Falta pelo menos um grupo completar uma carteira";
     b.classList.toggle("is-chamando", !ninguem && enviaram === e.grupos.length);
+
+    var chegaram = document.querySelector(".dialog [data-chegaram]");
+    if (chegaram) Pecas.pintar(chegaram, jaEntraram(e));
   }
+
+  function quantos(e) { return e.grupos.reduce(function (s, g) { return s + g.membros.length; }, 0); }
+  function jaEntraram(e) { var n = quantos(e); return n ? F.qtd(n, "aluno já entrou", "alunos já entraram") : "Esperando a turma…"; }
 
   // o aviso de quando o tempo acaba (uma vez só); chamado junto com o relógio
   function conferirTempo(e, agora) {
@@ -129,6 +140,7 @@
     var e = Prof.partida();
     if (!e) return;
     if (acao === "copiar") copiar(b);
+    else if (acao === "ampliar") ampliar(e);
     else if (acao === "tempo") { Prof.tempo(Number(b.getAttribute("data-min"))); E.tocar("vai"); depois(); }
     else if (acao === "mais") { Prof.maisUmMinuto(); E.tocar("passo"); depois(); }
     else if (acao === "nova") nova(e);
@@ -139,6 +151,18 @@
         depois();
       });
     }
+  }
+
+  // O QR code bem grande, para quem está no fundo da sala: na tela ele diminui
+  // quando o primeiro aluno entra, e o resto da turma ainda está lendo.
+  function ampliar(e) {
+    global.Dialog.open({
+      classe: "dialog--qr",
+      title: "Apontem a câmera para entrar",
+      html: QR + endereco("dialog__end") + '<p data-chegaram>' + jaEntraram(e) + "</p>",
+      cancel: false,
+      ok: "Fechar"
+    });
   }
 
   function copiar(b) {

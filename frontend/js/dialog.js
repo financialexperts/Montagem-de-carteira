@@ -54,11 +54,12 @@
   // opts: { title, html, ok, cancel, icon, danger, validar }. Devolve uma
   // Promise com true (o botão principal) ou false (desistiu, ou fechou). Um
   // botão a mais no html, com data-dialog="nome", devolve o nome dele.
-  // cancel: false tira o botão de desistir.
+  // cancel: false tira o botão de desistir; classe = um jeito próprio no CSS.
   function open(opts) {
     ensure();
     close(false);
     validar = opts.validar || null;
+    dlg.className = "dialog card" + (opts.classe ? " " + opts.classe : "");
     dlg.innerHTML = '<div class="dialog__in">' +
       (opts.icon ? '<span class="dialog__icon">' + global.Icons.svg(opts.icon) + "</span>" : "") +
       '<h2 class="dialog__title" id="dialog-title">' + opts.title + "</h2>" +
