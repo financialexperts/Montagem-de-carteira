@@ -171,14 +171,20 @@
     canal.on("broadcast", { event: "linha" }, function (m) { receber(m && m.payload); });
     canal.subscribe(function (status) {
       aoVivo = status === "SUBSCRIBED";
-      // ao entrar (ou voltar), busca o que passou enquanto estava fora
-      if (aoVivo) puxar();
+      // ao entrar (ou voltar), busca o que passou enquanto estava fora, e
+      // manda o que mudou aqui
+      if (aoVivo) {
+        puxar();
+        Object.keys(faltouMandar).forEach(function (game) { mandar(faltouMandar[game]); });
+        faltouMandar = {};
+      }
       programar();
     });
   }
 
+  var faltouMandar = {};       // game → a linha que mudou com o canal fora do ar
   function mandar(row) {
-    if (!aoVivo) return;
+    if (!aoVivo) { faltouMandar[row.game] = row; return; }
     canal.send({ type: "broadcast", event: "linha", payload: row });
   }
 

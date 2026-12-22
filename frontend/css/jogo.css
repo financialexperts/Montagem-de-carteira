@@ -634,9 +634,9 @@ body[data-tela="jogo"] .toast,body[data-tela="telao"] .toast{bottom:calc(104px +
   .abre{padding:22px 18px}
   .ranking{padding:20px 14px 16px}
   .podio{gap:7px;margin-top:20px}
-  .podio__lugar{--alt:58px}
-  .podio__lugar--1{--alt:112px}
-  .podio__lugar--2{--alt:84px}
+  .podio__lugar{--alt:72px}
+  .podio__lugar--1{--alt:120px}
+  .podio__lugar--2{--alt:95px}
   .podio__lugar .selo--xl{width:50px;height:50px;font-size:24px}
   .podio__lugar--1 .selo--xl{width:64px;height:64px;font-size:30px}
   .podio__nome{margin-top:11px;font-size:14.5px}
@@ -684,9 +684,6 @@ body[data-tela="jogo"] .toast,body[data-tela="telao"] .toast{bottom:calc(104px +
   .cart__un{display:none}
   .cart__fecho{top:auto;bottom:7px;min-width:48px;height:25px;margin:0;padding:0 6px 0 8px;font-size:13px}
   .cart.is-fechada .cart__fecho{min-width:42px}
-  .podio__lugar{--alt:74px}
-  .podio__lugar--2{--alt:94px}
-  .podio__lugar--1{--alt:120px}
   .passo{width:158px;grid-template-columns:44px minmax(0,1fr) 44px}
   .podio__v{font-size:14px}
   .podio__lugar--1 .podio__v{font-size:16.5px}

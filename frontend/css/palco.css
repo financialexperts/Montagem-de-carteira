@@ -153,7 +153,8 @@
   .raia{column-gap:11px;height:calc(var(--h) - 6px);padding:2px 12px 2px 8px;border-radius:14px}
   .raia__selo .selo{width:clamp(30px,calc(var(--h) * .56),46px);height:clamp(30px,calc(var(--h) * .56),46px);font-size:clamp(16px,calc(var(--h) * .28),23px)}
   .raia__selo .ico--coroa{width:20px;height:20px;margin-left:-10px;bottom:calc(100% - 6px)}
-  .trilho{grid-template-columns:auto minmax(0,1fr) 5.4em;gap:8px;font-size:13.5px}
+  .trilho{grid-template-columns:auto minmax(0,1fr) 5.4em;gap:8px;font-size:13.5px;line-height:1.15}
+  .trilho[data-c]{padding-top:0;padding-bottom:0}
   .trilho__n{min-width:.65em}
   .trilho__n span{display:none}
   .trilho__pista{height:clamp(9px,calc(var(--h) * .17),16px)}
