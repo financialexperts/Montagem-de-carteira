@@ -1,10 +1,10 @@
 # Montagem de Carteira
 
-A competição da aula **"Montando uma carteira"**: a turma se divide em grupos, cada grupo monta **2 carteiras de investimentos** (a Carteira 1 com 5 ativos e a Carteira 2 com 2) e vence quem tiver a carteira com a **maior rentabilidade**. No fim, os ativos abrem um por um, ao mesmo tempo em todos os aparelhos, e sai o ranking dos grupos.
+A competição da aula **"Montando uma carteira"**: a turma se divide em grupos, cada grupo monta **2 carteiras de investimentos** (a Carteira 1 com 5 ativos e a Carteira 2 com 2) e vence quem tiver a carteira com a **maior rentabilidade**. No fim, o **ranking dos grupos** sai do último lugar até o 1º, ao mesmo tempo em todos os aparelhos.
 
 - **Funciona com 1, 2, 3, 4 ou 5 grupos.** Não precisa configurar nada: só entra no jogo o grupo que tiver alguém dentro.
 - **Cada aluno usa o próprio celular**, e o grupo inteiro mexe nas mesmas carteiras, ao vivo.
-- **O professor** abre a tela do projetor pelo botão Professor. Dá para jogar sem ele também. Veja [Como usar na aula](#como-usar-na-aula).
+- **O professor** tem a entrada dele, o botão **Sou professor**, que abre a tela do projetor. Dá para jogar sem ele também. Veja [Como usar na aula](#como-usar-na-aula).
 - **O login** é o mesmo dos outros sistemas, com o mesmo banco (Supabase): quem já tem conta entra com o mesmo e-mail e a mesma senha (ou com o Google). Veja [O login e o banco](#o-login-e-o-banco).
 
 Não tem build nem instalação: é uma página `.html` + alguns arquivos `.js` e `.css` estáticos, na identidade visual da Financial Experts. O endereço é **https://financialexperts.github.io/Montagem-de-carteira/**.
@@ -13,12 +13,12 @@ Não tem build nem instalação: é uma página `.html` + alguns arquivos `.js` 
 
 ## Como usar na aula
 
-1. **O professor**, no computador do projetor, entra com a conta dele, toca em **Professor** (embaixo da página) e digita a senha. Aparece a tela do projetor, com o QR code e o endereço.
-2. **Os alunos** apontam a câmera para o QR code, entram com a conta, conferem o nome e escolhem o grupo que o professor falou. Os grupos aparecem no projetor conforme eles chegam. Para quem está no fundo da sala, **Ampliar o QR code** abre ele bem grande, com a contagem de quem já entrou.
+1. **O professor**, no computador do projetor, entra com a conta dele, toca em **Sou professor** e digita a senha. Aparece a tela do projetor, com o QR code e o endereço.
+2. **Os alunos** apontam a câmera para o QR code, entram com a conta, conferem o nome e tocam no grupo que o professor falou. Os grupos aparecem no projetor conforme eles chegam. Para quem está no fundo da sala, **Ampliar o QR code** abre ele bem grande, com a contagem de quem já entrou.
 3. **Cada grupo monta as 2 carteiras.** Se quiser, o professor põe um tempo (5, 10 ou 15 minutos, com um botão de +1 min). Quando o tempo acaba, o jogo avisa, mas não trava ninguém.
 4. **Um aluno do grupo toca em Enviar as carteiras.** O grupo ganha o carimbo "Enviou" no projetor. Até o resultado sair, dá para voltar e mudar.
 5. **O professor toca em Revelar o resultado.** A contagem começa em todos os aparelhos juntos.
-6. **O ranking** fica na tela, com o "E se o Bitcoin tivesse ficado parado?", a conta de cada carteira e o que lembrar da aula.
+6. **O ranking dos grupos** fica na tela, com a carteira campeã, a conta das carteiras de cada grupo e o que lembrar da aula.
 7. **Nova partida** começa outra: os alunos voltam para a entrada com o nome e o grupo já preenchidos.
 
 **Sem professor.** Se ninguém abrir uma partida, os alunos caem na partida do dia, e um grupo que já enviou pode revelar o resultado para todos. Se o professor abrir a dele depois, o jogo convida os alunos a irem para ela, com as carteiras que já montaram.
@@ -42,7 +42,7 @@ Não tem build nem instalação: é uma página `.html` + alguns arquivos `.js` 
 - **Vale a melhor das duas carteiras** ("Vencerá o grupo que tiver a carteira com maior rentabilidade").
 - **Empate:** decide a outra carteira. Se ela também empatar, os grupos dividem a posição (1º, 1º, 3º).
 - **Quem não enviou** até a revelação entra com as carteiras que estiverem completas. Sem nenhuma completa, o grupo fica fora do ranking.
-- **Um grupo sozinho** corre contra o Tesouro Selic, como se todo o dinheiro estivesse nele.
+- **Com um grupo só na aula**, quem disputa são as 2 carteiras dele: a final é entre a Carteira 1 e a Carteira 2.
 - **Depois da revelação**, nenhuma mudança conta (nem a de um celular que estava sem internet).
 
 ### Os ativos
@@ -63,7 +63,13 @@ São os 11 do slide "Escolha os ativos", nas 5 categorias do slide "Categoria de
 | Renda fixa | Tesouro Selic | +4,08% |
 | Renda fixa | Fundo de renda fixa | +5,00% |
 
-Durante a montagem, a rentabilidade não aparece em lugar nenhum da tela. No projetor, as cartas dos grupos ficam viradas: dá para ver quantos ativos cada um já escolheu, e não quais.
+Durante a montagem, a rentabilidade não aparece em lugar nenhum da tela. No projetor, cada carteira é um anel verde que vai fechando: dá para ver quantos ativos o grupo já escolheu e quanto do dinheiro já dividiu, e não em quê.
+
+### O formato da carteira
+
+É o mesmo da **Carteira de Investimentos**: o anel com o total no meio e, ao lado, a lista separada por categoria. Tocar numa fatia (ou no nome do ativo) destaca o ativo e mostra o percentual dele no centro.
+
+A cor diz sempre qual é o ativo, e os da mesma categoria são tons da mesma cor: uma carteira quase toda verde está concentrada em ações. Os grupos não têm cor, têm número. Assim uma coisa não se confunde com a outra.
 
 ### As contas
 
@@ -81,20 +87,22 @@ A conta é feita em números inteiros, sem resto de vírgula. Assim, empate no r
 
 ### A revelação
 
-Dura de 30 a 45 segundos, conforme quantos ativos os grupos escolheram. Depois da contagem, os ativos abrem **do que menos mexeu para o que mais mexeu**: primeiro aparece o nome e quem tem, depois a rentabilidade, e a corrida das carteiras anda. O ativo que decide a partida fica sempre por último.
+É o **ranking dos grupos**, do último lugar para o 1º. Depois da contagem, uma luz passa pelos grupos até parar em quem ficou em 5º; aparecem a carteira e a rentabilidade dele, e vem o 4º. Os 2 melhores fazem a final: mostrar o 2º antes entregaria quem venceu. Quem empata aparece junto.
+
+Dura 16 segundos com 1 ou 2 grupos, 23 com 3, 29 com 4 e 36 com 5.
 
 Todos os aparelhos acertam o relógio pelo do servidor, então a sala inteira vê a mesma cena. Quem recarrega a página volta para o ponto certo. Com o professor, o som sai só do computador dele, e só ele pode pular a revelação (vale para todos).
 
 ### O resultado
 
-- **O ranking dos grupos**, com pódio, a rentabilidade de cada um e a carteira que valeu.
-- **"E se o Bitcoin tivesse ficado parado?"**: refaz o ranking com o ativo que mais mexeu em 0%. É a parte da aula sobre o risco de depender de um ativo só. Só aparece se algum grupo tiver o ativo.
-- **As carteiras por dentro**: a conta de cada grupo, igual à da planilha.
+- **O ranking dos grupos**, um pódio com um degrau para cada um, a rentabilidade e a carteira que valeu.
+- **A carteira do grupo**, em anel. No projetor, é a campeã.
+- **As carteiras de cada grupo por dentro**: a conta igual à da planilha (abre quando toca no grupo).
 - **O que lembrar dessa aula**: os 4 pontos do slide.
 
 ### Acessibilidade
 
-- Os textos passam de 4,5:1 de contraste nos dois temas. Os grupos têm sempre o número junto da cor.
+- Os textos passam de 4,5:1 de contraste nos dois temas. As cores das categorias foram conferidas para quem tem daltonismo, e cada fatia do anel tem o nome do ativo na lista.
 - Tudo funciona pelo teclado: no percentual, as setas para cima e para baixo mudam de 5 em 5.
 - Quem pede menos movimento no sistema operacional não vê animação nem confete.
 - O botão de som é o mesmo dos jogos da Vanessa e da Karine: desligou em um, fica desligado nos outros.
@@ -105,7 +113,7 @@ Todos os aparelhos acertam o relógio pelo do servidor, então a sala inteira v�
 
 A página abre numa tela de **Entrar / Criar conta**, com o **mesmo banco** dos outros sistemas: o projeto Supabase `xorqsuqjmvkyzgagdxfz`, em [`frontend/js/config.js`](frontend/js/config.js). O jogo só aparece depois que o aluno entra.
 
-A tela de entrar tem dois lados. Num fica a **capa**, que é só deste sistema: o nome, um título, uma frase, dois celulares com telas de verdade e uma figura. No outro, o **cartão de entrar**, igual em todos os sistemas. O visual é o `frontend/css/login.css`, uma **cópia idêntica em todos**: o que mudar num, copie pros outros. Os textos ficam nos `data-*` do `<section id="view-auth">`, no `index.html`, e as imagens, em `frontend/img/login/`: `montagem-…` (`-1` é o celular da frente, `-2` o de trás, cada um no claro e no escuro, e `-figura`). Os celulares são fotos das telas: se uma delas mudar muito, troque o arquivo por uma foto nova, com o mesmo nome e o mesmo tamanho. Não use na capa uma tela que mostre quanto o Bitcoin rendeu: os alunos veem a capa antes de jogar.
+A tela de entrar tem dois lados. Num fica a **capa**, que é só deste sistema: o nome, um título, uma frase, dois celulares com telas de verdade e uma figura. No outro, o **cartão de entrar**, igual em todos os sistemas. O visual é o `frontend/css/login.css`, uma **cópia idêntica em todos**: o que mudar num, copie pros outros. Os textos ficam nos `data-*` do `<section id="view-auth">`, no `index.html`, e as imagens, em `frontend/img/login/`: `montagem-…` (`-1` é o celular da frente, `-2` o de trás, cada um no claro e no escuro, e `-figura`). Os celulares são fotos das telas: se uma delas mudar muito, troque o arquivo por uma foto nova, com o mesmo nome e o mesmo tamanho. Não use na capa uma tela que mostre quanto um ativo rendeu: os alunos veem a capa antes de jogar.
 
 No topo da página fica o botão **Acessar outros sistemas**, que leva para https://financialexperts.github.io/Todos-os-Sistemas/. O visual dele é o `frontend/css/outros-sistemas.css`, também uma cópia idêntica em todos.
 
@@ -127,6 +135,8 @@ Cada conta tem uma linha só: a partida nova fica no lugar da anterior. O jogo s
 **O grupo monta junto.** No banco, cada aluno só grava a própria linha (RLS). Por isso cada um guarda na sua linha a carteira inteira do grupo, com a hora em que cada ativo mudou, e a carteira do grupo é a junção de todas: em cada ativo, vale a mudança mais nova. Dois alunos mexendo ao mesmo tempo em ativos diferentes não apagam um ao outro.
 
 **Os aparelhos se falam** por dois caminhos: o canal ao vivo do Supabase (Realtime), na hora, e a leitura do banco a cada poucos segundos, que é a garantia. Se a rede da escola bloquear o canal, o jogo funciona igual, com uns 2 segundos de atraso. Se a internet de um aluno cair, ele continua mexendo, e o que ele fez vai sozinho quando ela voltar.
+
+O plano gratuito do Supabase deixa passar 100 mensagens por segundo, e cada aparelho que recebe conta uma. Por isso os toques na carteira vão só para o canal do próprio grupo, que os colegas e o projetor escutam. O canal geral leva o que é raro e interessa a todos: quem entrou ou trocou de grupo, quem enviou, o tempo e a revelação. O começo do `frontend/js/rede.js` explica.
 
 ### No painel do Supabase
 
@@ -154,7 +164,8 @@ frontend/
   css/styles.css                o visual da Financial Experts: cores, cartões, botões e ícones animados
   css/login.css                 a tela de entrar (a mesma em todos os sistemas)
   css/outros-sistemas.css       o botão Acessar outros sistemas (o mesmo em todos)
-  css/jogo.css                  as telas do jogo, as cores dos grupos e a carteira desenhada
+  css/anel.css                  a carteira em anel e as cores dos ativos
+  css/jogo.css                  as telas do jogo
   css/palco.css                 a tela da revelação
   img/                          logos, favicon e o QR code da entrada
   img/login/                    as imagens da capa da tela de entrar
@@ -173,8 +184,9 @@ frontend/
   js/rede.js                    a conversa com o banco e com os outros aparelhos
   js/jogo.js                    o aluno: em qual partida e grupo está, e o que ele muda
   js/professor.js               o professor: abrir a partida, o tempo, revelar
-  js/pecas.js                   o que aparece em mais de uma tela (a carteira, o selo do grupo…)
-  js/entrada.js                 a tela da entrada: o nome e o grupo
+  js/anel.js                    a carteira em anel: o desenho, a lista ao lado e o destaque
+  js/pecas.js                   o que aparece em mais de uma tela (o número do grupo, o relógio, a faixa do alto…)
+  js/entrada.js                 a entrada, com as duas portas: Sou aluno e Sou professor
   js/montagem.js                a tela de montar as carteiras
   js/espera.js                  a tela de depois de enviar
   js/telao.js                   a tela do professor, no projetor
@@ -184,7 +196,7 @@ frontend/
 backend/
   js/carteira.js                os ativos, as rentabilidades, as regras e as contas
   js/partida.js                 quem está em qual grupo, a carteira do grupo e a hora da revelação
-  js/roteiro.js                 a ordem e o tempo da revelação
+  js/roteiro.js                 a ordem dos lugares e o tempo da revelação
 ```
 
 Os arquivos em `backend/js/` não tocam no DOM: são os dados e as contas.
@@ -195,16 +207,15 @@ Os arquivos em `backend/js/` não tocam no DOM: são os dados e as contas.
 
 | Para mudar… | Edite |
 | --- | --- |
-| A rentabilidade de um ativo | `rent`, em `ATIVOS`, em `backend/js/carteira.js` (a revelação, o ranking e o "E se…?" se ajustam sozinhos) |
-| Os ativos e as categorias | `ATIVOS` e `CATEGORIAS`, em `backend/js/carteira.js` (não mude o `id` no meio de uma aula) |
+| A rentabilidade de um ativo | `rent`, em `ATIVOS`, em `backend/js/carteira.js` (a revelação e o ranking se ajustam sozinhos) |
+| Os ativos e as categorias | `ATIVOS` e `CATEGORIAS`, em `backend/js/carteira.js` (não mude o `id` no meio de uma aula). Um ativo novo precisa da cor dele no `frontend/css/anel.css` |
 | Quantos ativos cada carteira tem | `ativos`, em `CARTEIRAS`, em `backend/js/carteira.js`, e os textos do `index.html` que falam em 5 e 2 |
 | O passo de 5%, o mínimo e os R$ 100.000 | `REGRAS`, em `backend/js/carteira.js` |
 | **A senha do professor** | `senhaProfessor`, em `REGRAS`, em `backend/js/carteira.js` |
-| O ativo da comparação ("No Tesouro Selic, virariam…") | `REFERENCIA`, em `backend/js/carteira.js` |
 | O que lembrar da aula | `LEMBRAR`, em `backend/js/carteira.js` |
 | O ritmo da revelação | `TEMPO`, em `backend/js/roteiro.js` |
 | Os botões de tempo do projetor | `TEMPOS`, em `frontend/js/telao.js` |
-| As cores dos grupos | `--g1` a `--g5`, no começo do `frontend/css/jogo.css` |
+| As cores dos ativos | `--a-…`, no começo do `frontend/css/anel.css` (uma lista para o tema claro e outra para o escuro) |
 | Os sons | `frontend/js/efeitos.js` |
 | Os textos da entrada | o `index.html` |
 | **Login:** os textos da capa da tela de entrar | `data-tag`, `data-title` e `data-text`, no `<section id="view-auth">` do `index.html` |

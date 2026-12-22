@@ -89,13 +89,13 @@
     rodar();
   }
 
-  // o confete do fim: sai dos dois cantos de baixo, para o alto, nas cores dos
-  // grupos (ou só na do grupo que venceu)
-  function confete(quantos, tons) {
+  // o confete do fim: sai dos dois cantos de baixo, para o alto, nas cores das
+  // 5 categorias
+  function confete(quantos) {
     if (reduzido) return;
     preparar();
     if (!ctx) return;
-    var cores = (tons || [1, 2, 3, 4, 5].map(function (g) { return cor("--g" + g, "#2FE39A"); }))
+    var cores = ["bitcoin", "ifix", "bova11", "dolar", "selic"].map(function (id) { return cor("--a-" + id, "#2FE39A"); })
       .concat([cor("--accent", "#2FE39A"), "#FFD84D"]);
     var W = global.innerWidth, H = global.innerHeight;
     var n = quantos || (W < 600 ? 90 : 170);
@@ -160,13 +160,12 @@
     // a revelação
     tique: function () { nota(660, 0, 0.09, "square", 0.03); },
     vai: function () { nota(660, 0, 0.1, "triangle", 0.08); nota(990, 0.09, 0.3, "triangle", 0.09); },
-    carta: function () { nota(320, 0, 0.12, "sine", 0.05, 520); },
+    luz: function () { nota(420, 0, 0.05, "triangle", 0.045); },
     sobe: function () { nota(587, 0, 0.14, "triangle", 0.08); nota(880, 0.08, 0.24, "triangle", 0.08); },
-    desce: function () { nota(392, 0, 0.16, "triangle", 0.08); nota(262, 0.1, 0.3, "triangle", 0.08); },
-    // o suspense do último ativo: os toques vão ficando mais rápidos
+    // o suspense da final: os toques vão ficando mais rápidos
     tambor: function () {
-      var t = 0, passo = 0.26;
-      while (t < 3.1) { nota(110 + t * 16, t, 0.09, "triangle", 0.09); t += passo; passo = Math.max(0.055, passo * 0.9); }
+      var t = 0, passo = 0.3;
+      while (t < 4.7) { nota(110 + t * 16, t, 0.09, "triangle", 0.09); t += passo; passo = Math.max(0.055, passo * 0.9); }
     },
     explode: function () {
       [523, 659, 784, 1047, 1319].forEach(function (f, i) { nota(f, i * 0.055, 0.5, "triangle", 0.08); });

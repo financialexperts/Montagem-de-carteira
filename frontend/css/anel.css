@@ -1,0 +1,78 @@
+/* ---------- A carteira em anel ---------- */
+/* O mesmo formato da Carteira de Investimentos: o anel com o total no meio e a
+   lista por categoria ao lado. Quem desenha é o frontend/js/anel.js. */
+
+/* A cor diz sempre qual é o ativo, e nada além disso (os grupos têm número, e
+   não cor). Os ativos da mesma categoria são tons da mesma cor: uma carteira
+   quase toda verde está concentrada em ações. Os tons foram conferidos juntos,
+   nos dois temas, para quem tem daltonismo também separar uma categoria da
+   outra; e o nome vai sempre junto. */
+:root{
+  --a-bitcoin:#EF5D11;--a-hash11:#8E2C05;
+  --a-ifix:#5235A8;--a-hglg11:#8181F5;
+  --a-bova11:#10AE7D;--a-ibx50:#7DD6BB;--a-fundo-acoes:#117753;
+  --a-dolar:#ECA82E;--a-fundo-cambial:#846013;
+  --a-selic:#2177CE;--a-fundo-rf:#8CB3FE;
+}
+/* no escuro (e na revelação, que é sempre escura) */
+[data-theme="dark"],.palco{
+  --a-bitcoin:#CD5D2E;--a-hash11:#8D4723;
+  --a-ifix:#A693F4;--a-hglg11:#8063BB;
+  --a-bova11:#41AA8D;--a-ibx50:#85D4AF;--a-fundo-acoes:#167C65;
+  --a-dolar:#D5A328;--a-fundo-cambial:#FAD085;
+  --a-selic:#177BED;--a-fundo-rf:#92C3FB;
+}
+[data-ativo="bitcoin"],[data-cat="cripto"]{--cor:var(--a-bitcoin)}
+[data-ativo="hash11"]{--cor:var(--a-hash11)}
+[data-ativo="ifix"],[data-cat="imoveis"]{--cor:var(--a-ifix)}
+[data-ativo="hglg11"]{--cor:var(--a-hglg11)}
+[data-ativo="bova11"],[data-cat="acoes"]{--cor:var(--a-bova11)}
+[data-ativo="ibx50"]{--cor:var(--a-ibx50)}
+[data-ativo="fundo-acoes"]{--cor:var(--a-fundo-acoes)}
+[data-ativo="dolar"],[data-cat="moedas"]{--cor:var(--a-dolar)}
+[data-ativo="fundo-cambial"]{--cor:var(--a-fundo-cambial)}
+[data-ativo="selic"],[data-cat="fixa"]{--cor:var(--a-selic)}
+[data-ativo="fundo-rf"]{--cor:var(--a-fundo-rf)}
+
+/* ---- o anel ---- */
+.anel{container-type:inline-size;position:relative;width:100%}
+.anel__svg{display:block;width:100%;height:auto}
+.fatia{fill:none;stroke:var(--cor);stroke-width:34;transition:opacity .18s,stroke-width .18s}
+.fatia--vazia{stroke:var(--line)}
+[data-anel] .fatia:not(.fatia--vazia){cursor:pointer;touch-action:manipulation}
+.anel--vivo .fatia{transition:opacity .18s,stroke-width .18s,stroke-dasharray .5s cubic-bezier(.16,1,.3,1),stroke-dashoffset .5s cubic-bezier(.16,1,.3,1)}
+/* a fatia escolhida engorda, e as outras apagam */
+.tem-destaque .fatia:not(.is-on){opacity:.28}
+.tem-destaque .fatia.is-on{stroke-width:40}
+/* o texto do meio cresce junto com o anel (cqi = a largura dele) */
+.anel__centro{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:2px;padding:0 23%;pointer-events:none;text-align:center}
+.anel__valor{font-family:var(--ff-display);font-size:clamp(17px,17cqi,46px);font-weight:700;letter-spacing:-.02em;line-height:1}
+.anel__valor--longo{font-size:clamp(14px,11.4cqi,40px);letter-spacing:-.035em;white-space:nowrap}
+.anel__rotulo{font-size:clamp(11.5px,6.2cqi,15px);line-height:1.2;color:var(--ink-soft)}
+
+/* ---- a cor de cada ativo, na lista e nas tabelas ---- */
+.ponto{flex:none;display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--cor)}
+
+/* ---- a lista por categoria ---- */
+.legenda{display:grid;align-content:start;gap:16px;min-width:0}
+.legenda__cat{display:flex;align-items:center;gap:9px;padding-bottom:8px;border-bottom:1px solid var(--line-strong);font-family:var(--ff-display);font-size:15.5px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.legenda__cat b{margin-left:auto;font-family:var(--ff-mono);font-size:18px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.legenda__icone{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--cor) 13%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cor) 38%,transparent)}
+.legenda__icone .ico{width:16px;height:16px}
+.legenda__linhas{margin:4px 0 0;padding:0;list-style:none}
+.legenda__linha{display:flex;align-items:center;gap:10px;width:100%;padding:8px 7px;border:0;border-radius:9px;background:none;font-size:15px;line-height:1.3;text-align:left;cursor:pointer;touch-action:manipulation;transition:opacity .18s,background .18s}
+.legenda__nome{min-width:0;color:var(--ink-soft);overflow-wrap:anywhere}
+.legenda__linha b{margin-left:auto;font-family:var(--ff-mono);font-size:16.5px;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+@media (hover:hover){.legenda__linha:hover{background:var(--surface-2)}}
+.tem-destaque .legenda__linha:not(.is-on){opacity:.5}
+.tem-destaque .legenda__linha.is-on{background:var(--surface-2)}
+
+/* ---- o anel do grupo ---- */
+/* a melhor carteira dele em volta do número (no ranking) ou, enquanto ninguém
+   pode ver o que tem dentro, só o quanto já andou, em verde */
+.medalha,.medidor{container-type:inline-size;position:relative;flex:none;display:grid;place-items:center;width:var(--tam,56px);height:var(--tam,56px)}
+.medalha .anel__svg,.medidor .anel__svg{position:absolute;inset:0;height:100%}
+.medalha b,.medidor b{position:relative;font-family:var(--ff-display);font-size:34cqi;font-weight:700;letter-spacing:-.03em;line-height:1}
+.medidor__arco{fill:none;stroke:var(--anda,var(--accent));stroke-width:34;stroke-dasharray:var(--p) 100;transition:stroke-dasharray .6s cubic-bezier(.16,1,.3,1)}
+.medidor .fatia,.medidor__arco{stroke-width:22}
+.medidor .fatia--vazia{stroke:color-mix(in srgb,var(--ink) 14%,var(--surface))}

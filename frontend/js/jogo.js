@@ -92,12 +92,14 @@
     return !m || JSON.stringify(picksDe(m)) !== JSON.stringify(picksDe(eu));
   }
 
+  // para = quem precisa saber na hora: "todos", "grupo" (os toques na carteira)
+  // ou ninguém (rede.js).
   // scores: o resultado do grupo, depois da revelação (é o que o professor
   // consulta no painel do Supabase; o jogo não usa)
   var placar = null;
-  function gravar() {
+  function gravar(para) {
     guardarAqui();
-    R.gravar(R.ALUNO, { nome: eu.nome, picks: picksDe(eu), scores: placar || {} });
+    R.gravar(R.ALUNO, { nome: eu.nome, picks: picksDe(eu), scores: placar || {}, para: para });
   }
 
   /* ============ juntar o que os colegas mudaram ============ */
@@ -180,7 +182,7 @@
       e: mesma ? eu.e : null,
       r: 0
     };
-    gravar();
+    gravar("todos");
   }
 
   // esquece a partida neste aparelho, sem mexer no banco (ela já acabou)
@@ -197,7 +199,7 @@
     if (!eu) return;
     var n = eu.nome;
     largar();
-    R.gravar(R.ALUNO, { nome: n, picks: { v: 1, p: "", t: R.agora() }, scores: {} });
+    R.gravar(R.ALUNO, { nome: n, picks: { v: 1, p: "", t: R.agora() }, scores: {}, para: "todos" });
   }
 
   function assistir(p) { largar(); assistindo = p || ""; }
@@ -230,7 +232,7 @@
     var tirar = temNa(c, id);
     if (!tirar && itens(c).length >= C.carteira(c).ativos) return "cheia";
     anotar(c, id, tirar ? P.TIRADO : C.REGRAS.minimo);
-    gravar();
+    gravar("grupo");
     return tirar ? "saiu" : "entrou";
   }
 
@@ -242,7 +244,7 @@
     var v = Math.max(C.REGRAS.minimo, Math.min(100, Math.round(pct / passo) * passo));
     if (eu.c[c][id][0] !== v) {
       anotar(c, id, v);
-      gravar();
+      gravar("grupo");
     }
     return v;
   }
@@ -253,7 +255,7 @@
     if (!podeMexer() || !lista.length) return;
     var partes = C.partesIguais(lista.length);
     lista.forEach(function (it, i) { if (it.pct !== partes[i]) anotar(c, it.id, partes[i]); });
-    gravar();
+    gravar("grupo");
   }
 
   /* ============ enviar, reabrir e revelar ============ */
@@ -261,7 +263,7 @@
     var e = { t: Math.max(Math.round(R.agora()), eu.e ? eu.e.t + 1 : 0), ok: ok, por: eu.nome };
     C.CARTEIRAS.forEach(function (c) { e[c.id] = ok ? itens(c.id) : null; });
     eu.e = e;
-    gravar();
+    gravar("todos");
   }
 
   function enviar() {
@@ -290,7 +292,7 @@
   function revelar() {
     if (!podeRevelar()) return false;
     eu.r = Math.round(R.agora());
-    gravar();
+    gravar("todos");
     return true;
   }
 
@@ -325,7 +327,7 @@
     }
     if (eu && !P.aindaVale(eu.p, dados(), R.agora(), eu.t)) largar();
     // o que ficou só neste aparelho (a internet caiu antes de gravar) vai agora
-    if (eu && falta()) gravar();
+    if (eu && falta()) gravar("todos");
     R.ouvir(sincronizar);
     sincronizar();
   }

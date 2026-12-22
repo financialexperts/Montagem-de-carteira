@@ -18,15 +18,7 @@
   --warm-soft:#F7E3CE;
   --danger:#B3322A;
   --focus:#21867A;
-  /* as cores dos quadrinhos de ícone */
-  --violet:#6C5CE7;
-  --violet-soft:#EDEAFF;
-  --blue:#2B74E0;
-  --blue-soft:#E2EEFE;
-  --pink:#DE3F68;
-  --pink-soft:#FDE5EC;
   --amber:#B87B00;
-  --amber-soft:#FFF1CC;
   --radius:16px;
   /* a altura da barra do topo: o que gruda embaixo dela desconta o --header-h */
   --topbar-h:60px;
@@ -68,14 +60,7 @@
   --warm-soft:color-mix(in srgb,var(--warm) 16%,var(--surface));
   --danger:#FF453A;
   --focus:#3CEFA2;
-  --violet:#AC9FFF;
-  --violet-soft:color-mix(in srgb,var(--violet) 18%,var(--surface));
-  --blue:#72AAFF;
-  --blue-soft:color-mix(in srgb,var(--blue) 18%,var(--surface));
-  --pink:#FF7E9E;
-  --pink-soft:color-mix(in srgb,var(--pink) 18%,var(--surface));
   --amber:#FFC94D;
-  --amber-soft:color-mix(in srgb,var(--amber) 16%,var(--surface));
   --shadow-sm:0 1px 2px rgba(0,0,0,.3);
   --shadow:0 1px 2px rgba(0,0,0,.3), 0 16px 34px -22px rgba(0,0,0,.9);
 }
@@ -241,13 +226,6 @@ button{font:inherit;color:inherit}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .card__kicker{font-family:var(--ff-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
-
-/* ---------- Quadrinhos de ícone ---------- */
-/* --t é a cor do desenho e --ts a do fundo */
-.itile{--t:var(--ink-soft);--ts:var(--surface-2);position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ts);color:var(--t);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t) 16%,transparent)}
-.itile .ico{width:52%;height:52%}
-.itile--sm{width:36px;height:36px;border-radius:11px}
-
 /* ---------- Ícones animados ---------- */
 /* O ui.js põe .is-poked num .fx quando o mouse entra, quando é tocado ou
    quando recebe o foco; cada ícone lá dentro faz a sua animação uma vez. */
@@ -265,9 +243,7 @@ button{font:inherit;color:inherit}
 @keyframes ico-lift{0%,100%{transform:none}40%{transform:translateY(-3.5px) rotate(-6deg)}}
 @keyframes ico-tilt{0%,100%{transform:none}30%{transform:rotate(-9deg)}65%{transform:rotate(6deg)}}
 @keyframes ico-slide-r{50%{transform:translateX(6px)}}
-@keyframes tile-bump{0%,100%{transform:none}40%{transform:scale(1.1)}}
 
-.fx.is-poked .itile{animation:tile-bump .45s var(--spring)}
 .fx.is-poked .ico--relogio .ico-hands{animation:ico-spin .9s cubic-bezier(.45,0,.2,1)}
 .fx.is-poked .ico-line{animation:ico-draw .7s ease-out}
 .fx.is-poked .ico--alerta .ico-mark{animation:ico-pulse .45s ease 2}

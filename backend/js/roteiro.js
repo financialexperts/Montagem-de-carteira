@@ -1,78 +1,64 @@
 (function (global) {
   "use strict";
 
-  // O roteiro da revelação: a contagem, os ativos abrindo um por um (do que
-  // menos mexeu para o que mais mexeu) e a corrida das carteiras somando a
-  // cada um. Só contas: quem desenha é o frontend/js/palco.js.
+  // O roteiro da revelação: a contagem e o ranking dos grupos, do último lugar
+  // até a final entre os 2 melhores. Só contas: quem desenha é o
+  // frontend/js/palco.js.
   //
   // Cada momento tem a hora em que começa, contada desde a revelação. Como
   // todos os aparelhos acertam o relógio com o do servidor e montam o mesmo
   // roteiro, a revelação anda junta na sala inteira, e quem recarrega a página
   // no meio volta para o ponto certo.
 
-  var C = global.Carteira;
-
   // quanto dura cada momento, em milésimos de segundo
   var TEMPO = {
-    contagem: 5000,        // "os mercados vão abrir em 5, 4, 3…"
-    fechado: 1100,         // o nome do ativo e quem tem, sem a rentabilidade
-    aberto: 1700,          // a rentabilidade e a corrida andando
-    fechadoSemDono: 650,   // o ativo que nenhum grupo escolheu passa mais rápido
-    abertoSemDono: 1050,
-    fechadoFinal: 3400,    // o último: o suspense
-    abertoFinal: 4200
+    contagem: 5000,        // "o resultado sai em 5, 4, 3…"
+    suspense: 2700,        // "em 4º lugar…", com a luz passando pelos grupos
+    lugar: 4000,           // o grupo daquele lugar, a carteira e a rentabilidade
+    final: 5000,           // os que sobraram, frente a frente
+    campeao: 5800          // quem venceu
   };
 
-  // disputa: [{ g: 1, c1: itens ou null, c2: itens ou null }]. O g 0 é o Tesouro
-  // Selic, que corre contra o grupo quando só tem um (não conta como dono)
-  function montar(disputa) {
-    var cenas = [{ tipo: "contagem", ini: 0, fim: TEMPO.contagem }];
-    var t = TEMPO.contagem;
-    var ordem = C.ordemDaRevelacao();
-    // as somas parciais de cada carteira, em pontos (Carteira.pontos)
-    var parcial = {};
-    disputa.forEach(function (x) {
-      parcial[x.g] = {};
-      C.CARTEIRAS.forEach(function (c) { parcial[x.g][c.id] = x[c.id] ? 0 : null; });
+  // lista: a classificação (Partida.classificacao), do 1º lugar para o último.
+  // Nas cenas, os concorrentes vão pelo lugar deles na lista (0 = o 1º):
+  //   quem = os que aparecem agora (mais de um, no empate)
+  //   restam = os que ainda não saíram, antes desta cena
+  function montar(lista) {
+    // quem divide a mesma posição aparece junto
+    var blocos = [];
+    lista.forEach(function (x, i) {
+      var b = blocos[blocos.length - 1];
+      if (b && b.pos === x.pos) b.quem.push(i);
+      else blocos.push({ pos: x.pos, quem: [i] });
     });
 
-    function copia() {
-      var out = {};
-      Object.keys(parcial).forEach(function (g) {
-        out[g] = {};
-        C.CARTEIRAS.forEach(function (c) { out[g][c.id] = parcial[g][c.id]; });
-      });
-      return out;
+    // A final é entre o 1º e o 2º: mostrar o 2º antes entregaria quem venceu.
+    // Se o 1º lugar já é um empate, ela é entre os que empataram.
+    var campeao = blocos[0];
+    var vice = campeao && campeao.quem.length === 1 ? blocos[1] : null;
+    var antes = blocos.slice(vice ? 2 : 1).reverse();
+
+    var cenas = [];
+    var t = 0;
+    function por(tipo, x) {
+      x.tipo = tipo;
+      x.ini = t;
+      t += TEMPO[tipo];
+      x.fim = t;
+      cenas.push(x);
     }
-
-    ordem.forEach(function (id, i) {
-      var ultimo = i === ordem.length - 1;
-      // quem tem este ativo: o maior percentual que ele tem no grupo
-      var donos = [];
-      disputa.forEach(function (x) {
-        if (!x.g) return;
-        var maior = 0;
-        C.CARTEIRAS.forEach(function (c) {
-          (x[c.id] || []).forEach(function (it) { if (it.id === id) maior = Math.max(maior, it.pct); });
-        });
-        if (maior) donos.push({ g: x.g, pct: maior });
-      });
-      var fechado = ultimo ? TEMPO.fechadoFinal : donos.length ? TEMPO.fechado : TEMPO.fechadoSemDono;
-      var aberto = ultimo ? TEMPO.abertoFinal : donos.length ? TEMPO.aberto : TEMPO.abertoSemDono;
-
-      cenas.push({ tipo: "fechado", ativo: id, n: i + 1, ultimo: ultimo, donos: donos, somas: copia(), ini: t, fim: t + fechado });
-      t += fechado;
-
-      disputa.forEach(function (x) {
-        C.CARTEIRAS.forEach(function (c) {
-          (x[c.id] || []).forEach(function (it) { if (it.id === id) parcial[x.g][c.id] += C.pontosDe(it); });
-        });
-      });
-      cenas.push({ tipo: "aberto", ativo: id, n: i + 1, ultimo: ultimo, donos: donos, somas: copia(), ini: t, fim: t + aberto });
-      t += aberto;
+    por("contagem", {});
+    var restam = lista.map(function (x, i) { return i; });
+    antes.forEach(function (b) {
+      por("suspense", { pos: b.pos, quem: b.quem, restam: restam });
+      por("lugar", { pos: b.pos, quem: b.quem, restam: restam });
+      restam = restam.filter(function (i) { return b.quem.indexOf(i) < 0; });
     });
-
-    return { cenas: cenas, total: ordem.length, dura: t };
+    if (campeao) {
+      por("final", { pos: 1, quem: campeao.quem, restam: restam });
+      por("campeao", { pos: 1, quem: campeao.quem, vice: vice ? vice.quem : [], restam: restam });
+    }
+    return { cenas: cenas, dura: t };
   }
 
   // a posição da cena que está passando no tempo t (ou -1 se já acabou)

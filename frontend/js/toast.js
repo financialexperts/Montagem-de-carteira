@@ -15,8 +15,8 @@
     el("toast").hidden = true;
   }
 
-  // opts.g = o grupo da novidade: o aviso fica com o selo e a cor dele, no
-  // lugar do sinal de atenção. opts.bom = uma boa notícia (com o check verde)
+  // opts.g = o grupo da novidade: o aviso fica com o número dele no lugar do
+  // sinal de atenção. opts.bom = uma boa notícia (com o check verde)
   function show(msg, opts) {
     var o = opts || {};
     var toast = el("toast");

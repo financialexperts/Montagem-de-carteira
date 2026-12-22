@@ -37,24 +37,14 @@
   function partida() { return Prof.ativo() ? Prof.partida() : J.partida(); }
   function chaveDe(e) { return e.p + "|" + e.revelada; }
 
-  // Os grupos que entram na revelação, com as carteiras que valem. Um grupo
-  // sozinho corre contra o Tesouro Selic, com o dinheiro todo nele (como no
-  // resultado): assim também tem disputa.
-  function disputa(e) {
-    var lista = e.grupos.filter(function (g) { return g.compete; })
-      .map(function (g) { return { g: g.g, c1: g.vale.c1, c2: g.vale.c2 }; });
-    if (lista.length === 1) lista.push({ g: 0, c1: [{ id: global.Carteira.REFERENCIA, pct: 100 }], c2: null });
-    return lista;
-  }
-
   function qualTela(e) {
     if (!e) return "entrada";
     if (e.revelada) {
       trocando = false;
-      var d = disputa(e);
-      if (!d.length) return "resultado";
+      // ninguém completou uma carteira: não tem o que revelar
+      if (!e.grupos.some(function (g) { return g.compete; })) return "resultado";
       if (revendo) return "palco";
-      return !vistas[chaveDe(e)] && !e.pulada && R.agora() - e.revelada < Palco.dura(d) ? "palco" : "resultado";
+      return !vistas[chaveDe(e)] && !e.pulada && R.agora() - e.revelada < Palco.dura(e.grupos) ? "palco" : "resultado";
     }
     if (Prof.ativo()) return "telao";
     if (trocando || !J.eu()) return "entrada";
@@ -79,13 +69,25 @@
     if (h && h.hasAttribute("tabindex")) h.focus({ preventScroll: true });
   }
 
+  // os canais que este aparelho escuta: o do grupo do aluno; no projetor, os dos
+  // 5 grupos
+  function seguirGrupos(e) {
+    var nums = [];
+    if (Prof.ativo()) { for (var g = 1; g <= global.Carteira.REGRAS.grupos; g++) nums.push(g); }
+    else if (J.eu()) nums = [J.eu().g];
+    R.seguir(nums.map(function (g) { return R.canalDoGrupo(e.p, g); }));
+  }
+
+  var conferida = "";        // a revelação em que este aparelho já conferiu as carteiras
   function atualizar() {
     if (!pronto) return;
     var e = partida();
+    if (e && e.revelada && conferida !== chaveDe(e)) { conferida = chaveDe(e); R.conferir(); }
     var tela = qualTela(e);
     if (tela !== atual) trocarDeTela(tela);
     // o J.sair() e o J.largar() mudam a partida: vale a de agora
     e = partida();
+    seguirGrupos(e);
 
     if (tela === "entrada") Entrada.atualizar();
     if (tela === "jogo" || tela === "espera") Pecas.faixa(el("tela-" + tela).querySelector("[data-faixa]"), e, J.meuGrupo(e));
@@ -94,7 +96,8 @@
     if (tela === "telao") Telao.atualizar(e);
     if (tela === "palco") {
       Palco.mostrar({
-        disputa: disputa(e),
+        grupos: e.grupos,
+        meu: J.eu() && !Prof.ativo() ? J.eu().g : 0,
         inicio: revendo || e.revelada,
         comSom: comSom(e),
         pular: podePular(e),
@@ -131,10 +134,11 @@
   // painel do Supabase
   function guardarPlacar(e) {
     if (!J.eu() || Prof.ativo()) return;
-    var r = P.ranking(e.grupos.filter(function (g) { return g.compete; })).filter(function (x) { return x.g === J.eu().g; })[0];
-    if (!r) return;
-    function pct(pts) { return pts === null ? null : Math.round(global.Carteira.emPct(pts) * 100) / 100; }
-    J.anotarPlacar({ grupo: r.g, posicao: r.pos, carteira1: pct(r.c1), carteira2: pct(r.c2) });
+    var g = J.meuGrupo(e);
+    var x = P.classificacao(e.grupos).filter(function (y) { return y.g === J.eu().g; })[0];
+    if (!g || !x) return;
+    function pct(itens) { return itens && Math.round(global.Carteira.rentabilidade(itens) * 100) / 100; }
+    J.anotarPlacar({ grupo: g.g, posicao: x.pos, carteira1: pct(g.vale.c1), carteira2: pct(g.vale.c2) });
   }
 
   /* ============ as novidades que viram aviso ============ */
@@ -197,7 +201,7 @@
     var lista = g.membros.filter(eu).concat(g.membros.filter(function (m) { return !eu(m); }));
     Dialog.open({
       title: "Grupo " + g.g,
-      html: '<ul class="membros" data-g="' + g.g + '">' + lista.map(function (m) {
+      html: '<ul class="membros">' + lista.map(function (m) {
         return '<li><span class="av" aria-hidden="true">' + F.esc(F.iniciais(m.nome)) + "</span><span>" + F.esc(m.nome) + (eu(m) ? " <small>(você)</small>" : "") + "</span></li>";
       }).join("") + '</ul><div class="membros__acoes"><button class="linklike" type="button" data-dialog="trocar">Trocar de grupo</button>' +
         '<button class="linklike" type="button" data-dialog="sair">Sair da partida</button></div>',
@@ -222,17 +226,12 @@
   }
 
   /* ============ o professor ============ */
+  // a senha já foi conferida na entrada (entrada.js)
   function abrirProfessor() {
-    function abre() { trocando = false; Telao.limpar(); Prof.abrir(); atualizar(); }
-    if (Prof.jaAcertou()) { abre(); return; }
-    Dialog.open({
-      icon: "engrenagem",
-      title: "Modo professor",
-      html: "<p>Abre a partida da turma: a tela do projetor, o tempo e o botão que revela o resultado para todos.</p>" +
-        '<div class="field"><label for="prof-senha">Senha</label><div class="input"><input id="prof-senha" type="password" autocomplete="off"></div></div>',
-      ok: "Abrir a partida",
-      validar: function (dlg) { return Prof.senhaCerta(dlg.querySelector("#prof-senha").value) ? "" : "Senha incorreta."; }
-    }).then(function (ok) { if (ok) abre(); });
+    trocando = false;
+    Telao.limpar();
+    Prof.abrir();
+    atualizar();
   }
 
   /* ============ o relógio ============ */
@@ -275,7 +274,8 @@
     Toast.mount();
     Entrada.montar({
       entrou: function () { trocando = false; atualizar(); },
-      voltar: function () { trocando = false; atualizar(); }
+      voltar: function () { trocando = false; atualizar(); },
+      professor: abrirProfessor
     });
     Montagem.montar(el("jogo-mesa"), atualizar);
     Espera.montar(el("espera-corpo"), atualizar);
@@ -287,7 +287,6 @@
       nova: function () { Telao.limpar(); Telao.nova(); },
       sair: function () { Telao.sair(); }
     });
-    el("btn-professor").addEventListener("click", abrirProfessor);
 
     document.addEventListener("click", function (ev) {
       var b = ev.target.closest("[data-acao]");

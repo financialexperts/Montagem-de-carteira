@@ -1,215 +1,198 @@
 (function (global) {
   "use strict";
 
-  // A revelação, em tela cheia: a contagem, os ativos abrindo um por um e a
-  // corrida das carteiras somando a cada um. O roteiro (backend/js/roteiro.js)
-  // diz o que passa em cada momento, contado desde a hora da revelação: a sala
-  // inteira vê a mesma coisa ao mesmo tempo, e quem recarrega a página no meio
-  // volta para o ponto certo.
+  // A revelação, em tela cheia: a contagem e o ranking dos grupos saindo do
+  // último lugar até a final entre os 2 melhores. O roteiro
+  // (backend/js/roteiro.js) diz o que passa em cada momento, contado desde a
+  // hora da revelação: a sala inteira vê a mesma coisa ao mesmo tempo, e quem
+  // recarrega a página no meio volta para o ponto certo.
 
   var C = global.Carteira;
+  var P = global.Partida;
   var T = global.Roteiro;
   var F = global.Format;
   var I = global.Icons;
   var E = global.Efeitos;
+  var Anel = global.Anel;
   var Pecas = global.Pecas;
-
-  var EXEMPLO = 1000;       // "R$ 1.000 viraram…", embaixo de cada rentabilidade
+  var esc = F.esc;
 
   var lugar = null;         // a seção da página
   var show = null;          // o que está passando agora
   var relogio = null;
 
   function q(s) { return lugar.querySelector(s); }
+  function ordinal(n) { return n + "º"; }
+  function rent(x) { return F.rent(C.emPct(x.pontos)); }
+  function quem(ids) { return ids.map(function (i) { return show.lista[i]; }); }
+  function ehMeu(x) { return !x.sozinho && x.g === show.meu; }
 
-  /* ============ a corrida ============ */
-  // Uma raia por grupo, com uma barra para cada carteira. A escala acompanha a
-  // maior soma: por isso, quando um ativo dispara, as outras barras encolhem
-  // na frente de todo mundo.
-  function htmlCorrida(disputa) {
-    var sozinho = disputa.some(function (x) { return !x.g; });
-    var ref = C.ativo(C.REFERENCIA);
-    return '<h2 class="corrida__titulo">' + (sozinho ? "A corrida contra o " + ref.nome : "A corrida dos grupos") + "</h2>" +
-      '<ol class="corrida__pista" style="--n:' + disputa.length + '">' + disputa.map(function (x, i) {
-        return '<li class="raia" data-g="' + x.g + '" style="--i:' + i + '"><span class="raia__selo">' + I.svg("coroa") + Pecas.selo(x.g) + "</span>" +
-          C.CARTEIRAS.map(function (c) {
-            if (!x.g && !x[c.id]) return "";
-            var nome = x.g ? c.nome.replace(/^Carteira /, "<span>Carteira </span>") : "<span>" + ref.curto + "</span>";
-            return '<div class="trilho" data-c="' + c.id + '"><span class="trilho__n">' + nome + '</span><span class="trilho__pista"><i></i><em class="trilho__mais"></em></span>' +
-              '<b class="trilho__v">' + (x[c.id] ? F.rent(0) : "incompleta") + "</b></div>";
-          }).join("") + "</li>";
-      }).join("") + "</ol>";
+  // antes de aparecer no ranking, sempre na ordem dos números: a ordem não pode
+  // entregar o resultado
+  function porNumero(ids) { return quem(ids).slice().sort(function (a, b) { return a.numero - b.numero; }); }
+
+  function integrantes(x) {
+    if (x.sozinho) return "";
+    var g = show.grupos.filter(function (y) { return y.g === x.g; })[0];
+    return g ? Pecas.nomes(g.membros, 4) : "";
   }
 
-  function ordenar(somas) {
-    function nota(v) { return v === null ? -Infinity : v; }
-    return show.disputa.map(function (x) {
-      var s = somas[x.g];
-      var a = nota(s.c1), b = nota(s.c2);
-      return { g: x.g, s: s, melhor: Math.max(a, b), outra: Math.min(a, b), vale: a >= b ? "c1" : "c2" };
-    }).sort(function (x, y) { return y.melhor - x.melhor || (y.outra === x.outra ? 0 : y.outra - x.outra) || x.g - y.g; });
-  }
-
-  // o número anda do valor antigo para o novo
-  function contar(node, de, ate, dura) {
-    cancelAnimationFrame(node._conta);
-    if (E.reduzido || de === ate || !dura) { node.textContent = F.rent(ate); return; }
+  // o número anda de zero até o valor
+  function contar(node, ate, dura) {
+    if (E.reduzido || !dura) { node.textContent = F.rent(ate); return; }
     var ini = performance.now();
     (function quadro(agora) {
+      if (!node.isConnected) return;
       var p = Math.min(1, Math.max(0, (agora - ini) / dura));
-      var v = de + (ate - de) * (1 - Math.pow(1 - p, 3));
-      node.textContent = F.rent(p < 1 ? v : ate);
-      if (p < 1) node._conta = requestAnimationFrame(quadro);
+      node.textContent = F.rent(p < 1 ? ate * (1 - Math.pow(1 - p, 3)) : ate);
+      if (p < 1) requestAnimationFrame(quadro);
     })(ini);
   }
 
-  function correr(somas, comDelta, dura) {
-    var ordem = ordenar(somas);
-    var max = 1, min = 0;      // em %; no começo, a pista inteira vale 1%
-    ordem.forEach(function (x) {
-      C.CARTEIRAS.forEach(function (c) {
-        if (x.s[c.id] === null) return;
-        max = Math.max(max, C.emPct(x.s[c.id]));
-        min = Math.min(min, C.emPct(x.s[c.id]));
-      });
-    });
-    var faixa = max - min;
-    var zero = -min / faixa * 100;
-    var mexeu = ordem.some(function (x) { return x.melhor !== 0; });
+  /* ============ o placar ============ */
+  // Os lugares já estão lá desde o começo, vazios, e vão sendo preenchidos.
+  function htmlPlacar() {
+    return '<h2 class="placar__titulo">' + (show.lista[0].sozinho ? "As carteiras do Grupo " + show.lista[0].g : "Ranking dos grupos") + "</h2>" +
+      '<ol class="placar__lista">' + show.lista.map(function (x, i) {
+        return '<li class="vaga" data-lugar="' + i + '"><b class="vaga__pos">' + ordinal(i + 1) + '</b><span class="vaga__quem"></span></li>';
+      }).join("") + "</ol>";
+  }
 
-    ordem.forEach(function (x, i) {
-      var li = q('.raia[data-g="' + x.g + '"]');
-      li.style.setProperty("--i", i);
-      li.classList.toggle("is-lider", show.disputa.length > 1 && mexeu && x.melhor === ordem[0].melhor);
-      C.CARTEIRAS.forEach(function (c) {
-        var trilho = li.querySelector('[data-c="' + c.id + '"]');
-        if (!trilho) return;
-        var pts = x.s[c.id];
-        trilho.classList.toggle("is-fora", pts === null);
-        trilho.classList.toggle("is-vale", x.vale === c.id);
-        if (pts === null) return;
-        var v = C.emPct(pts);
-        var tam = Math.abs(v) / faixa * 100;
-        var barra = trilho.querySelector("i");
-        trilho.style.setProperty("--zero", zero);
-        trilho.style.setProperty("--ponta", v < 0 ? zero : zero + tam);
-        barra.style.left = (v < 0 ? zero - tam : zero) + "%";
-        barra.style.width = tam + "%";
-        barra.classList.toggle("is-neg", v < 0);
-        var antes = show.valores[x.g + c.id] || 0;
-        show.valores[x.g + c.id] = v;
-        contar(trilho.querySelector(".trilho__v"), antes, v, comDelta ? dura : 0);
-        // o quanto este ativo somou (ou tirou)
-        var mais = trilho.querySelector(".trilho__mais");
-        if (comDelta && v !== antes) {
-          mais.textContent = F.rent(v - antes);
-          mais.className = "trilho__mais " + (v > antes ? "is-alta" : "is-baixa");
-          void mais.offsetWidth;
-          mais.classList.add("is-on");
-        } else {
-          mais.className = "trilho__mais";
-        }
-      });
+  function preencher(ids, animar) {
+    ids.forEach(function (i) {
+      var x = show.lista[i];
+      var li = q('.vaga[data-lugar="' + i + '"]');
+      if (li.classList.contains("is-feita")) return;
+      li.className = "vaga is-feita" + (x.pos === 1 ? " vaga--1" : "") + (ehMeu(x) ? " is-meu" : "") + (animar ? " is-nova" : "");
+      li.querySelector(".vaga__pos").textContent = ordinal(x.pos);
+      li.querySelector(".vaga__quem").innerHTML = Pecas.selo(x.numero) + "<span>" + x.nome + "</span><b>" + rent(x) + "</b>";
     });
   }
 
-  /* ============ a ficha do ativo ============ */
-  function novaFicha(c) {
-    var a = C.ativo(c.ativo);
-    var cat = C.categoria(a.cat);
-    var sobe = a.rent >= 0;
-    // "Criptomoeda" embaixo de "Criptomoedas" não diz nada de novo
-    var sub = cat.nome.indexOf(a.sub) === 0 ? "" : '<p class="ficha__sub">' + a.sub + "</p>";
-    var box = q(".palco__ficha");
-    box.innerHTML = '<div class="ficha" data-id="' + a.id + '"><div class="ficha__in">' +
-      '<div class="ficha__lado ficha__frente"><span class="ficha__icone">' + I.svg(cat.icone) + '</span><p class="ficha__cat">' + cat.nome +
-        '</p><p class="ficha__nome">' + a.nome + "</p>" + sub + "</div>" +
-      '<div class="ficha__lado ficha__verso ' + (sobe ? "is-alta" : "is-baixa") + '" aria-hidden="true"><p class="ficha__nome">' + a.nome +
-        '</p><p class="ficha__rent">' + F.rent(0) + '</p><p class="ficha__frase">' + F.moneyInt(EXEMPLO) + " viraram <strong>" + F.moneyInt(EXEMPLO * (1 + a.rent / 100)) + "</strong></p></div>" +
-      "</div></div>";
-    q(".palco__donos").innerHTML = c.donos.length
-      ? '<span class="donos__txt">Quem tem</span>' + c.donos.map(function (d) {
-          return '<span class="dono" data-g="' + d.g + '">' + Pecas.selo(d.g, "selo--sm") + "<b>" + d.pct + "%</b></span>";
-        }).join("")
-      : '<span class="donos__txt">Nenhum grupo escolheu</span>';
+  /* ============ as cenas ============ */
+  // enquanto não aparece, o grupo é só o número: o anel fica sem cor
+  function htmlMisterio(ids, entre) {
+    return porNumero(ids).map(function (x) {
+      return '<span class="misterio" data-numero="' + x.numero + '">' + Anel.medalha([], x.numero) + "<small>" + x.nome + "</small></span>";
+    }).join(entre || "");
   }
 
-  function abrirFicha(c, dura) {
-    var a = C.ativo(c.ativo);
-    var f = q(".ficha");
-    f.classList.add("is-aberta");
-    q(".ficha__frente").setAttribute("aria-hidden", "true");
-    q(".ficha__verso").removeAttribute("aria-hidden");
-    contar(q(".ficha__rent"), 0, a.rent, dura);
-    q(".palco__fala").textContent = a.nome + ": " + F.rent(a.rent);
+  // o grupo daquele lugar, com a carteira e a rentabilidade dele. No empate são
+  // dois ou mais, e a rentabilidade é a mesma. (semNome = a frase já disse qual é)
+  function htmlPremiados(ids, semNome) {
+    var estes = quem(ids);
+    var um = estes.length === 1 ? estes[0] : null;
+    return '<div class="premiados" data-n="' + estes.length + '">' + estes.map(function (x) {
+      return '<div class="premiado">' + Anel.medalha(x.itens, x.numero) + (semNome ? ""
+        : '<p class="premiado__nome">' + x.nome + (ehMeu(x) ? ' <span class="voces">vocês</span>' : "") + "</p>") + "</div>";
+    }).join("") + "</div>" + (um && integrantes(um) ? '<p class="cena__gente">' + esc(integrantes(um)) + "</p>" : "") +
+      '<p class="cena__v" data-ate="' + C.emPct(estes[0].pontos) + '">' + F.rent(0) + "</p>" +
+      (um && !um.sozinho ? '<p class="cena__sub">com a ' + C.carteira(um.carteira).nome + (um.desempate && um.pos === 1 ? ", e a outra carteira desempatou" : "") + "</p>" : "");
   }
 
-  /* ============ o andamento ============ */
-  function desenhar() {
-    lugar.innerHTML = '<div class="palco" data-cena="contagem" tabindex="-1">' +
-      '<div class="palco__topo"><p class="palco__passo"></p><ol class="palco__pontos" aria-hidden="true">' +
-        new Array(show.roteiro.total + 1).join("<li></li>") + "</ol>" +
-        '<div class="palco__botoes">' + (show.comSom ? Pecas.som() : "") + (show.pular ? '<button class="btn btn--sm palco__pular" type="button" data-palco="pular">Pular</button>' : "") + "</div></div>" +
-      '<div class="contagem"><p class="contagem__txt">Os mercados vão abrir em</p><p class="contagem__n"></p>' +
-        '<div class="contagem__grupos">' + show.disputa.map(function (x) { return Pecas.selo(x.g, "selo--lg"); }).join(show.disputa.length > 1 ? '<span class="contagem__x">×</span>' : "") + "</div></div>" +
-      '<div class="palco__centro"><p class="palco__final">E, por último…</p><div class="palco__ficha"></div><div class="palco__donos"></div></div>' +
-      '<div class="corrida">' + htmlCorrida(show.disputa) + "</div>" +
-      '<p class="sr-only palco__fala" aria-live="polite"></p></div>';
-    show.valores = {};
-    show.cena = -1;
-    show.segundo = 0;
+  function htmlCena(c) {
+    var estes = c.quem ? quem(c.quem) : [];
+    var nosso = estes.some(ehMeu);
+    if (c.tipo === "contagem") {
+      return '<p class="cena__frase">O resultado sai em</p><p class="contagem__n"></p><div class="roda">' + htmlMisterio(show.lista.map(function (x, i) { return i; })) + "</div>";
+    }
+    if (c.tipo === "suspense") {
+      return '<p class="cena__frase">Em ' + ordinal(c.pos) + ' lugar…</p><div class="roda">' + htmlMisterio(c.restam) + "</div>";
+    }
+    if (c.tipo === "lugar") {
+      return '<p class="cena__frase">' + (nosso ? (estes.length > 1 ? "Vocês empataram em " : "Vocês ficaram em ") : estes.length > 1 ? "Empate em " : "") + ordinal(c.pos) + " lugar</p>" + htmlPremiados(c.quem);
+    }
+    var so = estes[0].sozinho;
+    if (c.tipo === "final") {
+      var um = c.restam.length === 1;
+      return '<p class="cena__frase">' + (um ? "A carteira do Grupo " + estes[0].g + " rendeu…" : so ? "Qual das 2 carteiras rendeu mais?" : "A final!") + "</p>" +
+        '<div class="roda roda--final" data-n="' + c.restam.length + '">' + htmlMisterio(c.restam, c.restam.length > 3 ? "" : '<span class="roda__x">×</span>') + "</div>" +
+        (so ? "" : '<p class="cena__sub">Qual grupo montou a carteira que mais rendeu?</p>');
+    }
+    var frase = so ? (estes.length > 1 ? "As 2 carteiras empataram!" : show.lista.length > 1 ? "A " + estes[0].nome + " rendeu mais!" : "A " + estes[0].nome + " rendeu")
+      : estes.length > 1 ? "Empate no 1º lugar!" : nosso ? "Vocês venceram!" : "O " + estes[0].nome + " venceu!";
+    return '<p class="cena__coroa">' + I.svg("coroa") + '</p><p class="cena__frase">' + frase + "</p>" + htmlPremiados(c.quem, estes.length === 1 && !nosso);
+  }
+
+  function falaDe(c) {
+    if (c.tipo === "contagem" || c.tipo === "suspense" || c.tipo === "final") return q(".cena__frase").textContent;
+    return ordinal(c.pos) + " lugar: " + quem(c.quem).map(function (x) { return x.nome + ", " + rent(x); }).join("; ");
   }
 
   function som(nome) { if (show.comSom) E.tocar(nome); }
 
   function cena(i) {
     var c = show.roteiro.cenas[i];
-    var antes = show.roteiro.cenas[i - 1];
     // quem voltou para a página no meio cai direto na cena de agora, sem os
     // sons e os movimentos do que perdeu
     var seguida = i === show.cena + 1;
     show.cena = i;
+    show.batida = -1;
     var palco = q(".palco");
     palco.setAttribute("data-cena", c.tipo);
-    palco.classList.toggle("is-final", !!c.ultimo);
-    if (c.tipo === "contagem") return;
+    q(".cena").innerHTML = htmlCena(c);
 
-    q(".palco__passo").innerHTML = "Ativo <b>" + c.n + "</b> de " + show.roteiro.total;
-    Array.prototype.forEach.call(q(".palco__pontos").children, function (li, k) {
-      li.className = k < c.n - 1 || (k === c.n - 1 && c.tipo === "aberto") ? "is-feito" : k === c.n - 1 ? "is-agora" : "";
+    // o placar, até aqui
+    show.roteiro.cenas.slice(0, i + 1).forEach(function (x) {
+      if (x.tipo === "lugar") preencher(x.quem, seguida && x === c);
+      if (x.tipo === "campeao") preencher(x.vice.concat(x.quem), seguida);
     });
+    q(".palco__fala").textContent = falaDe(c);
 
-    if (c.tipo === "fechado") {
-      novaFicha(c);
-      correr(c.somas, false);
-      if (!seguida) return;
-      if (c.ultimo) { som("tambor"); E.vibrar([60, 240, 60, 200, 60, 160, 60, 120, 60, 80, 60, 60, 60, 40, 200]); }
-      else som("carta");
-      return;
-    }
-
-    var ficha = q(".ficha");
-    if (!ficha || ficha.getAttribute("data-id") !== c.ativo) { novaFicha(c); correr(antes.somas, false); }
-    abrirFicha(c, c.ultimo ? 1900 : 520);
-    correr(c.somas, true, c.ultimo ? 1900 : 700);
+    var ultimo = c.tipo === "campeao";
+    Array.prototype.forEach.call(lugar.querySelectorAll("[data-ate]"), function (n) {
+      contar(n, Number(n.getAttribute("data-ate")), seguida ? (ultimo ? 1900 : 1000) : 0);
+    });
     if (!seguida) return;
-    if (c.ultimo) {
-      som(C.ativo(c.ativo).rent >= 0 ? "explode" : "desce");
+    if (c.tipo === "lugar") {
+      som("sobe");
+      E.vibrar(quem(c.quem).some(ehMeu) ? [60, 60, 120] : 25);
+    } else if (c.tipo === "final") {
+      som("tambor");
+      E.vibrar([40, 560, 40, 500, 40, 440, 40, 380, 40, 320, 40, 260, 40, 220, 40, 180, 40, 150, 40, 120, 40, 100, 40, 80, 40, 60, 250]);
+    } else if (ultimo) {
+      som("explode");
       E.vibrar([200, 60, 200, 60, 400]);
-      E.faiscas(q(".palco__ficha"));
-      setTimeout(function () { if (show) E.faiscas(q(".palco__ficha")); }, 260);
-    } else {
-      som(C.ativo(c.ativo).rent >= 0 ? "sobe" : "desce");
-      if (c.donos.length) E.vibrar(25);
+      E.faiscas(q(".premiados"));
+      E.confete();
+      setTimeout(function () { if (show) E.faiscas(q(".premiados")); }, 280);
     }
   }
 
-  function andar() {
-    var t = global.Rede.agora() - show.inicio;
-    var i = T.cenaEm(show.roteiro, t);
-    if (i < 0) { fim(); return; }
-    if (i !== show.cena) cena(i);
-    if (show.roteiro.cenas[i].tipo !== "contagem") return;
+  /* ============ a luz que passa pelos grupos ============ */
+  // No suspense ela vai ficando mais lenta e para em quem vai aparecer. Na final
+  // é o contrário: vai cada vez mais rápido, e não para em ninguém.
+  function luz(c, t) {
+    if (E.reduzido) return;
+    var nos = lugar.querySelectorAll(".misterio");
+    if (nos.length < 2) return;
+    var p = Math.min(0.9999, Math.max(0, (t - c.ini) / (c.fim - c.ini)));
+    var voltas = c.tipo === "final" ? 9 * nos.length : 4 * nos.length + 2;
+    var batida = Math.floor(voltas * (c.tipo === "final" ? p * p : 1 - (1 - p) * (1 - p)));
+    if (batida === show.batida) return;
+    show.batida = batida;
+    var alvos = c.tipo === "final" ? [] : quem(c.quem).map(function (x) { return x.numero; });
+    var alvo = 0;
+    Array.prototype.forEach.call(nos, function (n, i) { if (alvos.indexOf(Number(n.getAttribute("data-numero"))) >= 0) alvo = i; });
+    var aceso = ((alvo - (voltas - 1 - batida)) % nos.length + nos.length) % nos.length;
+    var parou = c.tipo !== "final" && batida === voltas - 1;
+    Array.prototype.forEach.call(nos, function (n, i) {
+      n.classList.toggle("is-on", parou ? alvos.indexOf(Number(n.getAttribute("data-numero"))) >= 0 : i === aceso);
+    });
+    if (c.tipo === "suspense") som("luz");
+  }
+
+  /* ============ o andamento ============ */
+  function desenhar() {
+    lugar.innerHTML = '<div class="palco" data-cena="contagem" data-n="' + show.lista.length + '" tabindex="-1">' +
+      '<div class="palco__botoes">' + (show.comSom ? Pecas.som() : "") + (show.pular ? '<button class="btn btn--sm palco__pular" type="button" data-palco="pular">Pular</button>' : "") + "</div>" +
+      '<div class="cena"></div><div class="placar">' + htmlPlacar() + "</div>" +
+      '<p class="sr-only palco__fala" aria-live="polite"></p></div>';
+    show.cena = -1;
+    show.segundo = 0;
+  }
+
+  function contagem(t) {
     var falta = Math.min(Math.ceil(T.TEMPO.contagem / 1000), Math.ceil((T.TEMPO.contagem - t) / 1000));
     if (falta === show.segundo) return;
     show.segundo = falta;
@@ -220,6 +203,16 @@
     n.classList.add("is-bate");
     som("tique");
     E.vibrar(20);
+  }
+
+  function andar() {
+    var t = global.Rede.agora() - show.inicio;
+    var i = T.cenaEm(show.roteiro, t);
+    if (i < 0) { fim(); return; }
+    if (i !== show.cena) cena(i);
+    var c = show.roteiro.cenas[i];
+    if (c.tipo === "contagem") contagem(t);
+    else if (c.tipo === "suspense" || c.tipo === "final") luz(c, t);
   }
 
   function parar() {
@@ -236,23 +229,24 @@
     if (fn) fn();
   }
 
-  // op: { disputa: [{ g, c1, c2 }], inicio: a hora em que começou, comSom, pular
-  // (tem o botão Pular), aoPular, aoFim }. Pode ser chamado de novo a cada
-  // novidade: só recomeça se for outra revelação, e refaz a corrida se a
-  // carteira de alguém chegou atrasada.
+  // op: { grupos: os da partida, meu: o número do meu (ou 0), inicio: a hora em
+  // que começou, comSom, pular (tem o botão Pular), aoPular, aoFim }. Pode ser
+  // chamado de novo a cada novidade: só recomeça se for outra revelação, e
+  // refaz o placar se a carteira de alguém chegou atrasada.
   function mostrar(op) {
-    var chave = JSON.stringify(op.disputa);
+    var lista = P.classificacao(op.grupos);
+    var chave = JSON.stringify(lista);
     if (show && show.inicio === op.inicio && show.chave === chave) return;
     var mesma = show && show.inicio === op.inicio;
     show = {
-      disputa: op.disputa, chave: chave, inicio: op.inicio, comSom: op.comSom, pular: op.pular, aoPular: op.aoPular, aoFim: op.aoFim,
-      roteiro: T.montar(op.disputa)
+      lista: lista, grupos: op.grupos, meu: op.meu, chave: chave, inicio: op.inicio, comSom: op.comSom, pular: op.pular, aoPular: op.aoPular, aoFim: op.aoFim,
+      roteiro: T.montar(lista)
     };
     document.documentElement.classList.add("com-palco");
     desenhar();
     if (!mesma) q(".palco").focus({ preventScroll: true });
     clearInterval(relogio);
-    relogio = setInterval(andar, 80);
+    relogio = setInterval(andar, 60);
     andar();
   }
 
@@ -270,6 +264,6 @@
     mostrar: mostrar,
     parar: function () { if (show) parar(); },
     // quanto dura, pra o app.js saber se a revelação ainda está passando
-    dura: function (disputa) { return T.montar(disputa).dura; }
+    dura: function (grupos) { return T.montar(P.classificacao(grupos)).dura; }
   };
 })(window);

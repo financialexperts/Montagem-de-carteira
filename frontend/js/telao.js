@@ -3,14 +3,15 @@
 
   // A tela do professor, feita para o projetor: como a turma entra (endereço e
   // QR code), os grupos chegando e montando ao vivo, o tempo e o botão que
-  // revela o resultado para todos. Das carteiras só aparece o andamento, com as
-  // cartas viradas: ninguém copia de ninguém.
+  // revela o ranking para todos. Das carteiras só aparece o andamento, sem os
+  // ativos: ninguém copia de ninguém.
 
   var C = global.Carteira;
   var F = global.Format;
   var I = global.Icons;
   var E = global.Efeitos;
   var Prof = global.Professor;
+  var Anel = global.Anel;
   var Pecas = global.Pecas;
   var esc = F.esc;
 
@@ -58,15 +59,20 @@
   function criarCartao(g) {
     var el = document.createElement("article");
     el.className = "tgrupo card";
-    el.setAttribute("data-g", g);
-    el.innerHTML = '<header class="tgrupo__topo">' + Pecas.selo(g, "selo--lg") + '<div><h2 class="tgrupo__nome">Grupo ' + g + '</h2><p class="tgrupo__sit"></p></div></header>' +
-      '<div class="tgrupo__carts"></div><p class="tgrupo__quem"></p><span class="carimbo" aria-hidden="true">Enviou</span>';
-    var x = { el: el, carts: {}, enviou: false };
-    C.CARTEIRAS.forEach(function (c) {
-      x.carts[c.id] = Pecas.cart(c.id);
-      el.querySelector(".tgrupo__carts").appendChild(x.carts[c.id].el);
-    });
-    return x;
+    el.innerHTML = '<header class="tgrupo__topo">' + Pecas.selo(g, "selo--lg") + '<div><h2 class="tgrupo__nome">Grupo ' + g + '</h2><p class="tgrupo__sit"></p><span class="carimbo" aria-hidden="true">Enviou</span></div></header>' +
+      '<div class="tgrupo__carts">' + C.CARTEIRAS.map(function (c) {
+        return '<div class="tcart">' + Anel.andamento(0, "0%") + "<p><b>" + c.nome + "</b><small></small></p></div>";
+      }).join("") + '</div><p class="tgrupo__quem"></p>';
+    return { el: el, carts: el.querySelectorAll(".tcart"), enviou: false };
+  }
+
+  // uma carteira do grupo: o quanto do dinheiro já foi distribuído, em anel, e
+  // quantos ativos já tem
+  function mostrarCart(el, c, sit) {
+    Anel.andar(el.querySelector(".medidor"), Math.min(100, sit.pct), sit.pct + "%");
+    el.classList.toggle("is-ok", sit.ok);
+    el.classList.toggle("is-passou", sit.pct > 100);
+    Pecas.pintar(el.querySelector("small"), sit.ativos + " de " + F.qtd(c.ativos, "ativo", "ativos"));
   }
 
   function atualizarGrupos(e) {
@@ -76,9 +82,7 @@
       var novo = !x;
       if (novo) x = cartoes[g.g] = criarCartao(g.g);
       if (box.children[i] !== x.el) box.insertBefore(x.el, box.children[i] || null);
-      C.CARTEIRAS.forEach(function (c) {
-        x.carts[c.id].mostrar({ g: g.g, itens: g.itens[c.id], verso: true, fechada: g.enviou, info: g.sit[c.id].ativos + " de " + c.ativos });
-      });
+      C.CARTEIRAS.forEach(function (c, i) { mostrarCart(x.carts[i], c, g.sit[c.id]); });
       Pecas.pintar(x.el.querySelector(".tgrupo__sit"), Pecas.situacaoDoGrupo(g));
       Pecas.pintar(x.el.querySelector(".tgrupo__quem"), Pecas.pessoas(g.membros, 7) + "<span>" + esc(Pecas.nomes(g.membros, 7)) + "</span>");
       x.el.classList.toggle("is-enviou", g.enviou);

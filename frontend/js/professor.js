@@ -36,6 +36,7 @@
     if (mudou) prof.m = Math.max(Math.round(R.agora()), prof.m + 1);
     R.gravar(R.PROF, {
       nome: nome(),
+      para: "todos",
       picks: { v: 1, p: prof.p, t: prof.t, m: prof.m, fim: prof.fim, r: prof.r, s: prof.s ? 1 : 0, x: prof.x ? 1 : 0 }
     });
   }

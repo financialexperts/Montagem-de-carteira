@@ -11,10 +11,20 @@
   //
   // COMO OS OUTROS FICAM SABENDO, por dois caminhos:
   //   1. o canal ao vivo (Supabase Realtime): quem mudou alguma coisa manda a
-  //      própria linha para todos na hora, enquanto ela vai para o banco;
+  //      própria linha na hora, enquanto ela vai para o banco;
   //   2. a leitura do banco de tempos em tempos, que é a garantia. Se a rede
   //      da escola bloquear o canal, o jogo funciona igual, só que com uns 2
   //      segundos de atraso.
+  //
+  // POR QUE MAIS DE UM CANAL. O plano gratuito do Supabase deixa passar 100
+  // mensagens por segundo, e cada aparelho que recebe conta uma. Com a turma
+  // inteira num canal só, cada toque de um aluno viraria mais de 30, e poucos
+  // alunos mexendo juntos já passariam do limite. Então:
+  //   - o canal geral, com todos os aparelhos, leva o que é raro e interessa a
+  //     todos: quem entrou, saiu ou trocou de grupo, quem enviou, o professor;
+  //   - cada grupo tem o canal dele, com os toques na carteira: só os colegas e
+  //     o projetor escutam (Rede.seguir). O andamento dos outros grupos chega
+  //     pela leitura do banco.
 
   var TABLE = "game_scores";
   var ALUNO = "montagem-de-carteira";
@@ -23,6 +33,8 @@
   var JANELA = 12 * 60 * 60 * 1000;     // só interessam as linhas das últimas 12 horas
   var CADA_COM_CANAL = 6000;
   var CADA_SEM_CANAL = 2200;
+  var TUDO = 30 * 1000;                 // de quanto em quanto tempo a leitura é da lista inteira
+  var FOLGA = 15 * 1000;                // nas outras, só o que mudou desde a última (com esta folga)
 
   var user = null;
   var linhas = {};                      // "game|user_id" → a linha
@@ -127,20 +139,26 @@
 
   var puxando = null;
   var falhas = 0;
+  var leu = 0;          // a hora da última leitura que deu certo
+  var leuTudo = 0;      // e a da última lista inteira
 
-  // lê do banco as linhas de agora
-  function puxar() {
+  // Lê do banco as linhas de agora. Na leitura de rotina (rotina = true), só as
+  // que mudaram há pouco: quase sempre vem vazia, e gasta bem menos internet.
+  function puxar(rotina) {
     if (puxando) return puxando;
     var comecou = Date.now();
-    var desde = new Date(agora() - JANELA).toISOString();
+    var hora0 = agora();
+    var parte = rotina === true && hora0 - leuTudo < TUDO;
+    var desde = new Date(parte ? leu - FOLGA : hora0 - JANELA).toISOString();
     puxando = noMaximo(9000, db().from(TABLE).select("user_id,game,player_name,picks,updated_at")
       .in("game", [ALUNO, PROF]).gt("updated_at", desde).limit(1000))
       .then(function (res) {
         if (res.error) throw res.error;
         falhas = 0;
+        leu = hora0;
         var mudou = false;
         (res.data || []).forEach(function (row) { if (guardar(row)) mudou = true; });
-        conferirMinhas(res.data || [], comecou);
+        if (!parte) { leuTudo = hora0; conferirMinhas(res.data || [], comecou); }
         if (!temPendente()) caiu = false;
         if (situacao.estado === "abrindo" || (situacao.estado === "fora" && !caiu)) setSituacao("salvo");
         if (mudou) avisar();
@@ -156,47 +174,103 @@
     return puxando;
   }
 
+  // uma leitura que começa agora: a que está no meio pode ter começado antes da
+  // novidade que interessa
+  function puxarDeNovo() {
+    return puxando ? puxando.then(function () { return puxar(); }) : puxar();
+  }
+
+  // Na revelação, todos os aparelhos precisam ter as mesmas carteiras: lê o
+  // banco na hora e mais duas vezes durante a contagem (o último toque de
+  // alguém pode estar a caminho).
+  function conferir() {
+    puxarDeNovo();
+    setTimeout(puxarDeNovo, 1800);
+    setTimeout(puxarDeNovo, 4200);
+  }
+
   var relogio = null;
   function programar() {
     clearTimeout(relogio);
     relogio = setTimeout(function () {
       if (document.hidden && !sempre) { programar(); return; }
-      puxar().then(programar);
-    }, aoVivo ? CADA_COM_CANAL : CADA_SEM_CANAL);
+      puxar(true).then(programar);
+    }, aoVivo() ? CADA_COM_CANAL : CADA_SEM_CANAL);
   }
 
-  /* ============ o canal ao vivo ============ */
-  var canal = null;
-  var aoVivo = false;
+  /* ============ os canais ao vivo ============ */
+  var canais = {};             // nome → { canal, vivo, falta }
+  var fechando = {};           // nome → a promessa de que ele fechou
+  var seguindo = [CANAL];      // os que este aparelho escuta agora
 
-  function abrirCanal() {
-    if (typeof db().channel !== "function") return;
-    canal = db().channel(CANAL, { config: { broadcast: { self: false } } });
-    canal.on("broadcast", { event: "linha" }, function (m) { receber(m && m.payload); });
-    canal.subscribe(function (status) {
-      aoVivo = status === "SUBSCRIBED";
+  function canalDoGrupo(p, g) { return CANAL + ":" + p + ":" + g; }
+
+  // todos os que este aparelho escuta estão no ar?
+  function aoVivo() {
+    return seguindo.every(function (nome) { return canais[nome] && canais[nome].vivo; });
+  }
+
+  function abrirCanal(nome) {
+    if (canais[nome] || typeof db().channel !== "function") return;
+    // o de antes ainda está fechando (saiu do grupo e voltou logo): espera
+    if (fechando[nome]) return;
+    var x = canais[nome] = {
+      canal: db().channel(nome, { config: { broadcast: { self: false } } }),
+      vivo: false,
+      falta: {}                // game → a linha que mudou com ele fora do ar
+    };
+    x.canal.on("broadcast", { event: "linha" }, function (m) { receber(m && m.payload); });
+    x.canal.subscribe(function (status) {
+      if (canais[nome] !== x) return;
+      x.vivo = status === "SUBSCRIBED";
       // ao entrar (ou voltar), busca o que passou enquanto estava fora, e
       // manda o que mudou aqui
-      if (aoVivo) {
-        puxar();
-        Object.keys(faltouMandar).forEach(function (game) { mandar(faltouMandar[game]); });
-        faltouMandar = {};
+      if (x.vivo) {
+        puxarDeNovo();
+        Object.keys(x.falta).forEach(function (game) { mandarNo(x, x.falta[game]); });
+        x.falta = {};
       }
       programar();
     });
   }
 
-  var faltouMandar = {};       // game → a linha que mudou com o canal fora do ar
-  function mandar(row) {
-    if (!aoVivo) { faltouMandar[row.game] = row; return; }
-    canal.send({ type: "broadcast", event: "linha", payload: row });
+  function fecharCanal(nome) {
+    var x = canais[nome];
+    delete canais[nome];
+    function fechou() {
+      delete fechando[nome];
+      if (seguindo.indexOf(nome) >= 0) abrirCanal(nome);
+    }
+    fechando[nome] = Promise.resolve(db().removeChannel(x.canal)).then(fechou, fechou);
+  }
+
+  // Quais grupos este aparelho acompanha ao vivo: o do aluno, ou os 5 no
+  // projetor. Abre os que faltam e fecha os que não interessam mais.
+  function seguir(grupos) {
+    seguindo = [CANAL].concat(grupos);
+    if (!canais[CANAL]) return;            // ainda não começou (ver abrir)
+    Object.keys(canais).forEach(function (nome) { if (seguindo.indexOf(nome) < 0) fecharCanal(nome); });
+    seguindo.forEach(abrirCanal);
+  }
+
+  function mandarNo(x, row) { x.canal.send({ type: "broadcast", event: "linha", payload: row }); }
+
+  // para = "todos" (o canal geral), "grupo" (só o canal do grupo) ou nada (vai
+  // só para o banco)
+  function mandar(row, para) {
+    if (!para) return;
+    var x = canais[para === "todos" ? CANAL : canalDoGrupo(row.picks.p, row.picks.g)];
+    if (!x) return;                        // sem canal, os outros leem no banco
+    if (x.vivo) mandarNo(x, row);
+    else x.falta[row.game] = row;
   }
 
   /* ============ gravar ============ */
-  // Cada mudança entra na hora na tela deste aparelho. Daí a pouco (pra
-  // juntar toques seguidos) ela vai para os outros e para o banco. Sem
-  // conexão, fica tentando de novo sozinho.
-  var ESPERA = 160;
+  // Cada mudança entra na hora na tela deste aparelho. Daí a pouco ela vai para
+  // os outros e para o banco: os toques seguidos na carteira viram um aviso só.
+  // Sem conexão, fica tentando de novo sozinho.
+  var ESPERA = { todos: 40, grupo: 400 };
+  var ESPERA_MAX = 1200;   // arrastando sem parar, manda pelo menos neste ritmo
   var pendente = {};       // game → a linha que falta gravar
   var gravando = {};
   var timers = {};
@@ -231,17 +305,27 @@
       updated_at: new Date(Math.max(agora(), antes ? hora(antes) + 1 : 0)).toISOString()
     };
     linhas[chave(row)] = row;
-    pendente[game] = { row: row, scores: dados.scores || {}, mandada: false };
+    // a anterior ainda não saiu: esta vai no lugar dela, para quem ela ia
+    var fila = pendente[game] && !pendente[game].mandada ? pendente[game] : null;
+    var para = [dados.para, fila && fila.para];
+    var p = pendente[game] = {
+      row: row,
+      scores: dados.scores || {},
+      para: para.indexOf("todos") >= 0 ? "todos" : para.indexOf("grupo") >= 0 ? "grupo" : "",
+      desde: fila ? fila.desde : Date.now(),
+      mandada: false
+    };
     if (!caiu) setSituacao("salvando");
     avisar();
     clearTimeout(timers[game]);
-    timers[game] = setTimeout(function () { enviar(game); }, ESPERA);
+    timers[game] = setTimeout(function () { enviar(game); },
+      Math.max(0, Math.min(ESPERA[p.para] || ESPERA.grupo, p.desde + ESPERA_MAX - Date.now())));
   }
 
   function enviar(game) {
     var p = pendente[game];
     if (!p) return;
-    if (!p.mandada) { p.mandada = true; mandar(p.row); }
+    if (!p.mandada) { p.mandada = true; mandar(p.row, p.para); }
     if (gravando[game]) return;         // ao terminar, ele grava esta também
     gravando[game] = true;
     noMaximo(9000, db().from(TABLE).upsert({
@@ -261,8 +345,10 @@
       if (pendente[game] === p) delete pendente[game];
       // a conexão voltou agora: busca já o que os outros mudaram
       if (caiu) { caiu = false; puxar(); }
-      if (temPendente()) enviar(Object.keys(pendente)[0]);
-      else setSituacao("salvo");
+      // a que chegou enquanto esta gravava (se ainda está juntando toques, ela
+      // vai na hora dela)
+      if (pendente[game] && pendente[game].mandada) enviar(game);
+      if (!temPendente()) setSituacao("salvo");
     }).then(null, function (err) {
       gravando[game] = false;
       caiu = true;
@@ -283,8 +369,8 @@
       puxar();
       Object.keys(pendente).forEach(enviar);
     });
-    return acertarRelogio().then(puxar).then(function (ok) {
-      abrirCanal();
+    return acertarRelogio().then(function () { return puxar(); }).then(function (ok) {
+      seguindo.forEach(abrirCanal);
       programar();
       return ok;
     });
@@ -295,7 +381,11 @@
     PROF: PROF,
     abrir: abrir,
     agora: agora,
+    // dados = { nome, picks, scores, para }; para: ver o mandar
     gravar: gravar,
+    canalDoGrupo: canalDoGrupo,
+    seguir: seguir,
+    conferir: conferir,
     // todas as linhas de um jogo (a dos alunos ou a dos professores)
     linhas: function (game) {
       return Object.keys(linhas).filter(function (k) { return linhas[k].game === game; })
@@ -303,7 +393,6 @@
     },
     versao: function () { return versao; },
     situacao: function () { return situacao; },
-    aoVivo: function () { return aoVivo; },
     ouvir: function (fn) { ouvintes.push(fn); },
     semPausa: function (v) { sempre = !!v; }
   };

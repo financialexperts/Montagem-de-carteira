@@ -21,6 +21,9 @@
 
     // os grupos e a partida
     pessoas: '<circle cx="9" cy="8.2" r="3.4"/><path d="M2.8 19.4c.4-3.6 2.8-5.6 6.2-5.6s5.8 2 6.2 5.6"/><path d="M15.7 5.1a3.4 3.4 0 0 1 0 6.2M17.6 14.3c2 .8 3.3 2.5 3.6 5.1"/>',
+    professor: '<path d="M12 4.5 2.5 9l9.5 4.5L21.5 9z"/><path d="M6.5 11.2v4.4c0 1.5 2.5 2.9 5.5 2.9s5.5-1.4 5.5-2.9v-4.4"/><path class="ico-mark" d="M21.5 9v5.4"/>',
+    projetor: '<path d="M3 4h18M4.5 4v11h15V4M12 15v3M8.5 20.5 12 18l3.5 2.5"/><path class="ico-line" pathLength="1" d="M8 11.6l2.7-2.8 2.2 1.7L16 7.4"/>',
+    qrcode: '<rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/><rect x="4" y="14" width="6" height="6" rx="1.4"/><path class="ico-pips" d="M14.6 14.6h.01M19.4 14.6h.01M17 17h.01M14.6 19.4h.01M19.4 19.4h.01"/>',
     cadeado: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path class="ico-arco" d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><path d="M12 14.4v2.2"/>',
     revelar: '<path class="ico-vai" d="M8 5v14l11-7z"/>',
     repetir: '<g class="ico-gira"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.4v4.2h4.2"/></g>',
@@ -35,14 +38,12 @@
     ampliar: '<path d="M14.5 4H20v5.5M9.5 20H4v-5.5M20 4l-6.5 6.5M4 20l6.5-6.5"/>',
     dividir: '<path d="M4.5 12h15"/><path class="ico-pips" d="M12 6.8h.01M12 17.2h.01"/>',
     vai: '<path class="ico-vai" d="M9.5 5.5 16 12l-6.5 6.5"/>',
-    conferir: '<circle cx="12" cy="12" r="9"/><path class="ico-line" pathLength="1" d="M7.8 12.4l2.9 2.9 5.5-6"/>',
     relogio: '<circle cx="12" cy="12" r="9"/><path class="ico-hands" d="M12 7v5l3 2"/>',
     alerta: '<path d="M12 3.5 21.5 20h-19z"/><path class="ico-mark" d="M12 9.8v4.6M12 17.1h.01"/>',
     som: '<path d="M4 9.6v4.8h3.2l4.8 4v-12.8l-4.8 4z"/><path class="ico-mark" d="M15.3 9.2a4 4 0 0 1 0 5.6M17.9 6.8a7.4 7.4 0 0 1 0 10.4"/>',
     mudo: '<path d="M4 9.6v4.8h3.2l4.8 4v-12.8l-4.8 4z"/><path d="M16 9.8l4.4 4.4M20.4 9.8 16 14.2"/>',
     lampada: '<path d="M9.3 17.6h5.4M10.2 20.6h3.6"/><path d="M12 3.4a5.9 5.9 0 0 0-3.5 10.6c.6.5 1 1.1 1 1.9v.2h5v-.2c0-.8.4-1.4 1-1.9A5.9 5.9 0 0 0 12 3.4z"/>' +
-      '<path class="ico-rays ico-thin" d="M12 .9v.01M4.6 4.1l.01.01M19.4 4.1l-.01.01M1.9 10.2h.01M22.1 10.2h-.01"/>',
-    engrenagem: '<g class="ico-gira"><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></g>'
+      '<path class="ico-rays ico-thin" d="M12 .9v.01M4.6 4.1l.01.01M19.4 4.1l-.01.01M1.9 10.2h.01M22.1 10.2h-.01"/>'
   };
 
   function svg(name) {

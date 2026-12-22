@@ -14,7 +14,7 @@
     passo: 5,                  // as porcentagens andam de 5 em 5
     minimo: 5,                 // o menos que um ativo escolhido pode ter, em %
     dinheiro: 100000,          // o valor investido em cada carteira (o exemplo da aula)
-    senhaProfessor: "2929"     // a senha do botão "Professor"
+    senhaProfessor: "2929"     // a senha do "Sou professor", na entrada
   };
 
   // as 2 carteiras que cada grupo monta, e quantos ativos cada uma leva
@@ -33,8 +33,8 @@
   ];
 
   // rent = a rentabilidade, em %. Para trocar um número, é só aqui: a conta, a
-  // revelação e o ranking se ajustam sozinhos.
-  // curto = o nome que cabe na carta, quando o inteiro não cabe
+  // revelação e o ranking se ajustam sozinhos. (A cor de cada um no anel está no
+  // frontend/css/anel.css.)
   var ATIVOS = [
     { id: "bitcoin", nome: "Bitcoin", sub: "Criptomoeda", cat: "cripto", rent: 473.80 },
     { id: "hash11", nome: "HASH11", sub: "ETF de criptomoedas", cat: "cripto", rent: 4.77 },
@@ -42,15 +42,12 @@
     { id: "hglg11", nome: "HGLG11", sub: "Fundo imobiliário", cat: "imoveis", rent: -4.35 },
     { id: "bova11", nome: "BOVA11", sub: "ETF de ações", cat: "acoes", rent: -7.16 },
     { id: "ibx50", nome: "IBX50", sub: "Índice de ações", cat: "acoes", rent: 3.52 },
-    { id: "fundo-acoes", nome: "Fundo de ações", curto: "Ações", sub: "Fundo de investimento", cat: "acoes", rent: -1.50 },
-    { id: "fundo-cambial", nome: "Fundo cambial", curto: "Cambial", sub: "Fundo de moedas", cat: "moedas", rent: 5.00 },
+    { id: "fundo-acoes", nome: "Fundo de ações", sub: "Fundo de investimento", cat: "acoes", rent: -1.50 },
+    { id: "fundo-cambial", nome: "Fundo cambial", sub: "Fundo de moedas", cat: "moedas", rent: 5.00 },
     { id: "dolar", nome: "Dólar", sub: "Moeda dos EUA", cat: "moedas", rent: 4.34 },
-    { id: "selic", nome: "Tesouro Selic", curto: "Selic", sub: "Título público", cat: "fixa", rent: 4.08 },
-    { id: "fundo-rf", nome: "Fundo de renda fixa", curto: "Renda fixa", sub: "Fundo de investimento", cat: "fixa", rent: 5.00 }
+    { id: "selic", nome: "Tesouro Selic", sub: "Título público", cat: "fixa", rent: 4.08 },
+    { id: "fundo-rf", nome: "Fundo de renda fixa", sub: "Fundo de investimento", cat: "fixa", rent: 5.00 }
   ];
-
-  // o ativo que serve de comparação no resultado ("e se tudo estivesse nele?")
-  var REFERENCIA = "selic";
 
   // o slide "O que você precisa lembrar dessa aula"
   var LEMBRAR = [
@@ -61,18 +58,18 @@
   ];
 
   /* ============ procurar ============ */
-  function indice(lista) {
+  function porId(lista) {
     var out = {};
-    lista.forEach(function (x, i) { out[x.id] = { item: x, pos: i }; });
+    lista.forEach(function (x) { out[x.id] = x; });
     return out;
   }
-  var porAtivo = indice(ATIVOS);
-  var porCategoria = indice(CATEGORIAS);
-  var porCarteira = indice(CARTEIRAS);
+  var porAtivo = porId(ATIVOS);
+  var porCarteira = porId(CARTEIRAS);
+  var porCategoria = porId(CATEGORIAS);
 
-  function ativo(id) { return porAtivo[id] ? porAtivo[id].item : null; }
-  function categoria(id) { return porCategoria[id] ? porCategoria[id].item : null; }
-  function carteira(id) { return porCarteira[id] ? porCarteira[id].item : null; }
+  function ativo(id) { return porAtivo[id] || null; }
+  function categoria(id) { return porCategoria[id] || null; }
+  function carteira(id) { return porCarteira[id] || null; }
 
   /* ============ a conta ============ */
   // Uma carteira montada é uma lista [{ id: "dolar", pct: 15 }, …].
@@ -84,15 +81,13 @@
   // no ranking é empate de verdade.
   var PONTOS_POR_CENTO = 10000;
 
-  // zerar (opcional) = o ativo que conta como se tivesse rendido 0%
-  function pontosDe(item, zerar) {
+  function pontosDe(item) {
     var a = ativo(item.id);
-    if (!a || item.id === zerar) return 0;
-    return item.pct * Math.round(a.rent * 100);
+    return a ? item.pct * Math.round(a.rent * 100) : 0;
   }
 
-  function pontos(itens, zerar) {
-    return itens.reduce(function (s, it) { return s + pontosDe(it, zerar); }, 0);
+  function pontos(itens) {
+    return itens.reduce(function (s, it) { return s + pontosDe(it); }, 0);
   }
 
   // pontos em %: 740120 vira 74.012
@@ -101,7 +96,7 @@
   // quanto viraram os R$ 100.000 com essa rentabilidade
   function emDinheiro(pts) { return REGRAS.dinheiro + REGRAS.dinheiro * pts / PONTOS_POR_CENTO / 100; }
 
-  function rentabilidade(itens, zerar) { return emPct(pontos(itens, zerar)); }
+  function rentabilidade(itens) { return emPct(pontos(itens)); }
 
   /* ============ a carteira está completa? ============ */
   // faltam/sobram: quantos ativos e quantos % faltam (negativo = passou)
@@ -120,11 +115,13 @@
     };
   }
 
-  // as categorias diferentes que a carteira tem, na ordem do slide
-  function categoriasDe(itens) {
-    return CATEGORIAS.filter(function (c) {
-      return itens.some(function (it) { return ativo(it.id) && ativo(it.id).cat === c.id; });
-    });
+  // A carteira separada por categoria, na ordem do slide: a lista ao lado do
+  // anel, como na Carteira de Investimentos. [{ cat, pct, itens }, …]
+  function porCategorias(itens) {
+    return CATEGORIAS.map(function (c) {
+      var seus = itens.filter(function (it) { return ativo(it.id) && ativo(it.id).cat === c.id; });
+      return { cat: c, itens: seus, pct: seus.reduce(function (s, it) { return s + it.pct; }, 0) };
+    }).filter(function (x) { return x.itens.length > 0; });
   }
 
   // 100% dividido em n partes, de 5 em 5 (3 partes: 35, 35 e 30)
@@ -137,29 +134,14 @@
     return out;
   }
 
-  /* ============ a revelação ============ */
-  // Do ativo que menos mexeu (pra cima ou pra baixo) para o que mais mexeu: o
-  // que decide o jogo fica por último, sejam quais forem os números.
-  function ordemDaRevelacao() {
-    return ATIVOS.slice().sort(function (a, b) {
-      return Math.abs(a.rent) - Math.abs(b.rent) || porAtivo[a.id].pos - porAtivo[b.id].pos;
-    }).map(function (a) { return a.id; });
-  }
-
-  // o ativo que mais mexeu (é o do "E se…?" do resultado)
-  function decisivo() {
-    var ordem = ordemDaRevelacao();
-    return ativo(ordem[ordem.length - 1]);
-  }
-
   /* ============ o ranking dos grupos ============ */
   // grupos: [{ g: 1, c1: itens ou null, c2: itens ou null }] (null = a
   // carteira não ficou completa). Vence quem tiver a carteira com a maior
   // rentabilidade (o slide): vale a melhor das duas. No empate, decide a
   // outra carteira; se ela também empatar, os grupos dividem a posição
   // ("1º, 1º, 3º").
-  function ranking(grupos, zerar) {
-    function nota(itens) { return itens ? pontos(itens, zerar) : null; }
+  function ranking(grupos) {
+    function nota(itens) { return itens ? pontos(itens) : null; }
     function melhorPrimeiro(a, b) {
       if (a === b) return 0;
       if (a === null) return 1;
@@ -189,7 +171,6 @@
     CARTEIRAS: CARTEIRAS,
     CATEGORIAS: CATEGORIAS,
     ATIVOS: ATIVOS,
-    REFERENCIA: REFERENCIA,
     LEMBRAR: LEMBRAR,
     ativo: ativo,
     categoria: categoria,
@@ -200,10 +181,8 @@
     emDinheiro: emDinheiro,
     rentabilidade: rentabilidade,
     situacao: situacao,
-    categoriasDe: categoriasDe,
+    porCategorias: porCategorias,
     partesIguais: partesIguais,
-    ordemDaRevelacao: ordemDaRevelacao,
-    decisivo: decisivo,
     ranking: ranking
   };
 })(window);

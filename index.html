@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="frontend/css/styles.css">
+<link rel="stylesheet" href="frontend/css/anel.css">
 <link rel="stylesheet" href="frontend/css/jogo.css">
 <link rel="stylesheet" href="frontend/css/palco.css">
 <link rel="stylesheet" href="frontend/css/login.css">
@@ -83,7 +84,7 @@
     <p id="procurando-texto" role="status">Procurando a partida…</p>
   </section>
 
-  <!-- ---- a entrada: o nome e o grupo (entrada.js) ---- -->
+  <!-- ---- a entrada: o aluno e o professor (entrada.js) ---- -->
   <section class="tela entrada" id="tela-entrada" hidden aria-labelledby="entrada-title">
     <div class="entrada__intro">
       <p class="card__kicker intro__tag"><span data-icon="trofeu"></span>Competição entre grupos</p>
@@ -91,53 +92,71 @@
       <p class="intro__lead">Cada grupo monta 2 carteiras de investimentos. Vence o grupo que tiver a carteira com a maior rentabilidade.</p>
     </div>
 
-    <form class="card entrada__form" id="form-entrada" novalidate>
-      <h2 class="invcard__title" id="entrada-form-title">Entrar no jogo</h2>
-      <!-- de quem é a partida, ou o que fazer quando a última já terminou -->
-      <div id="entrada-partida"></div>
-
-      <div id="entrada-campos">
-        <div class="field">
-          <label for="entrada-nome">Seu nome</label>
-          <div class="input" id="entrada-nome-box">
-            <input id="entrada-nome" type="text" autocomplete="name" maxlength="40" placeholder="Nome e sobrenome">
-          </div>
-        </div>
-
-        <fieldset class="field grupos" aria-describedby="entrada-quem">
-          <legend>Seu grupo</legend>
-          <span class="hint">O professor vai falar qual é o seu.</span>
-          <div class="grupos__lista" id="entrada-grupos"></div>
-          <p class="grupos__quem" id="entrada-quem" aria-live="polite"></p>
-        </fieldset>
-
-        <p class="error" role="alert" id="entrada-erro"></p>
-        <button class="btn btn--primary glass fx entrada__ok" type="submit" id="entrada-ok"></button>
+    <div class="card entrada__porta">
+      <div class="papeis" id="entrada-papeis" role="tablist" aria-label="Quem é você?">
+        <button class="papel fx" type="button" role="tab" id="papel-aluno" aria-controls="porta-aluno" aria-selected="true"><span data-icon="pessoas"></span>Sou aluno</button>
+        <button class="papel fx" type="button" role="tab" id="papel-professor" aria-controls="porta-professor" aria-selected="false" tabindex="-1"><span data-icon="professor"></span>Sou professor</button>
       </div>
-      <button class="linklike" type="button" id="entrada-voltar" hidden></button>
-    </form>
 
-    <!-- as 2 carteiras que cada grupo monta (na cor do grupo escolhido) -->
-    <ol class="entrada__passos" aria-label="Como funciona">
-      <li>
-        <div class="entrada__cart" data-demo="c1" aria-hidden="true"></div>
-        <p><strong>Escolham 5 ativos</strong> para a Carteira 1 e <strong>2 ativos</strong> para a Carteira 2.</p>
-      </li>
-      <li>
-        <div class="entrada__cart" data-demo="c2" aria-hidden="true"></div>
-        <p><strong>Definam o percentual</strong> de cada ativo. O resultado sai para todos ao mesmo tempo.</p>
-      </li>
-    </ol>
+      <!-- o aluno: o nome e o grupo dele -->
+      <div class="porta" id="porta-aluno" role="tabpanel" aria-labelledby="papel-aluno">
+        <form id="form-entrada" novalidate>
+          <h2 class="invcard__title" id="entrada-form-title" hidden>Trocar de grupo</h2>
+          <!-- de quem é a partida, ou o que fazer quando a última já terminou -->
+          <div id="entrada-partida"></div>
 
-    <!-- o "Professor" abre a partida da turma e a tela do projetor -->
-    <div class="pe">
-      <button class="professor fx" type="button" id="btn-professor"><span data-icon="engrenagem"></span>Professor</button>
+          <div id="entrada-campos">
+            <div class="field">
+              <label for="entrada-nome">Seu nome</label>
+              <div class="input" id="entrada-nome-box">
+                <input id="entrada-nome" type="text" autocomplete="name" maxlength="40" placeholder="Nome e sobrenome">
+              </div>
+            </div>
+
+            <fieldset class="field grupos">
+              <legend>Seu grupo</legend>
+              <span class="hint">O professor vai falar qual é o seu.</span>
+              <div class="grupos__lista" id="entrada-grupos"></div>
+            </fieldset>
+
+            <p class="error" role="alert" id="entrada-erro"></p>
+            <button class="btn btn--primary glass fx porta__ok" type="submit" id="entrada-ok"></button>
+          </div>
+          <button class="linklike" type="button" id="entrada-voltar" hidden></button>
+        </form>
+      </div>
+
+      <!-- o professor: a partida da turma e a tela do projetor -->
+      <div class="porta" id="porta-professor" role="tabpanel" aria-labelledby="papel-professor" hidden>
+        <form id="form-professor" novalidate>
+          <h2 class="invcard__title">Abrir a partida da turma</h2>
+          <p class="invcard__sub">Abra no computador do projetor. Na tela aparecem:</p>
+          <ul class="porta__lista">
+            <li><span data-icon="qrcode"></span>O QR code para a turma entrar</li>
+            <li><span data-icon="relogio"></span>Os grupos montando ao vivo e o tempo</li>
+            <li><span data-icon="trofeu"></span>O botão que revela o ranking dos grupos</li>
+          </ul>
+          <div class="field" id="prof-campo">
+            <label for="prof-senha">Senha do professor</label>
+            <div class="input" id="prof-senha-box"><input id="prof-senha" type="password" autocomplete="off"></div>
+          </div>
+          <p class="error" role="alert" id="prof-erro"></p>
+          <button class="btn btn--primary glass fx porta__ok" type="submit"><span data-icon="projetor"></span>Abrir a partida</button>
+        </form>
+      </div>
     </div>
+
+    <!-- o que cada grupo monta: 2 anéis de exemplo, sem nome de ativo nenhum -->
+    <section class="card mostra" aria-labelledby="mostra-title">
+      <h2 class="mostra__titulo" id="mostra-title">O que cada grupo monta</h2>
+      <div class="mostra__carts" id="entrada-mostra"></div>
+      <ul class="mostra__cats" id="entrada-cats" aria-label="As categorias dos ativos"></ul>
+    </section>
   </section>
 
   <!-- ---- montar as 2 carteiras (montagem.js) ---- -->
   <section class="tela" id="tela-jogo" hidden>
-    <h1 class="sr-only" id="jogo-title" tabindex="-1">Montem as carteiras do grupo</h1>
+    <h1 class="sr-only" id="jogo-title" tabindex="-1">Montem as 2 carteiras do grupo</h1>
     <div class="faixa" data-faixa></div>
     <div id="jogo-mesa"></div>
   </section>
@@ -148,7 +167,7 @@
     <div id="espera-corpo"></div>
   </section>
 
-  <!-- ---- a revelação (palco.js) ---- -->
+  <!-- ---- a revelação do ranking (palco.js) ---- -->
   <section class="tela" id="tela-palco" hidden aria-label="Revelação do resultado"></section>
 
   <!-- ---- o ranking dos grupos (resultado.js) ---- -->
@@ -192,6 +211,7 @@
 <script src="frontend/js/rede.js"></script>
 <script src="frontend/js/jogo.js"></script>
 <script src="frontend/js/professor.js"></script>
+<script src="frontend/js/anel.js"></script>
 <script src="frontend/js/pecas.js"></script>
 <script src="frontend/js/entrada.js"></script>
 <script src="frontend/js/montagem.js"></script>
