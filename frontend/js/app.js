@@ -192,10 +192,13 @@
   function verGrupo() {
     var g = J.meuGrupo();
     if (!g) return;
+    // o próprio aluno vem primeiro, como na faixa do alto
+    function eu(m) { return m.user === J.userId(); }
+    var lista = g.membros.filter(eu).concat(g.membros.filter(function (m) { return !eu(m); }));
     Dialog.open({
       title: "Grupo " + g.g,
-      html: '<ul class="membros" data-g="' + g.g + '">' + g.membros.map(function (m) {
-        return '<li><span class="av" aria-hidden="true">' + F.esc(F.iniciais(m.nome)) + "</span><span>" + F.esc(m.nome) + (m.user === J.userId() ? " <small>(você)</small>" : "") + "</span></li>";
+      html: '<ul class="membros" data-g="' + g.g + '">' + lista.map(function (m) {
+        return '<li><span class="av" aria-hidden="true">' + F.esc(F.iniciais(m.nome)) + "</span><span>" + F.esc(m.nome) + (eu(m) ? " <small>(você)</small>" : "") + "</span></li>";
       }).join("") + '</ul><div class="membros__acoes"><button class="linklike" type="button" data-dialog="trocar">Trocar de grupo</button>' +
         '<button class="linklike" type="button" data-dialog="sair">Sair da partida</button></div>',
       cancel: false,

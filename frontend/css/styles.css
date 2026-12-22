@@ -351,5 +351,5 @@ footer{margin-top:46px;border-top:1px solid var(--line);padding:22px 0 40px;font
   .card__body{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){
-  *{transition:none!important;animation:none!important}
+  *,*::before,*::after{transition:none!important;animation:none!important}
 }

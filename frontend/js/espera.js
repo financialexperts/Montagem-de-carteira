@@ -48,7 +48,7 @@
     var p = Math.round(Pecas.progresso(g) * 100);
     return '<li class="anda' + (g.enviou ? " is-enviou" : "") + '" data-g="' + g.g + '">' + Pecas.selo(g.g) +
       '<div class="anda__txt"><p class="anda__nome">Grupo ' + g.g + (g.g === meu ? ' <span class="anda__voce">vocês</span>' : "") +
-      '</p><p class="anda__quem">' + esc(Pecas.nomes(g.membros, 4, J.userId())) + "</p></div>" +
+      '</p><p class="anda__quem">' + esc(Pecas.nomes(g.membros, 3, J.userId())) + "</p></div>" +
       '<p class="anda__sit">' + (g.enviou ? I.svg("conferir") : "") + Pecas.situacaoDoGrupo(g) + "</p>" +
       '<span class="anda__barra" style="--p:' + p + '" aria-hidden="true"></span></li>';
   }

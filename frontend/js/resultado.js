@@ -53,7 +53,10 @@
     var meu = op.meu;
     var topo = lista.slice(0, 3);
     var resto = lista.slice(3);
-    return '<ol class="podio" data-n="' + topo.length + '">' + topo.map(function (x) {
+    // empate no alto: um do lado do outro, na ordem dos grupos (sem empate, o 1º
+    // fica no meio)
+    var lado = topo.length > 1 && topo[0].pos === topo[1].pos;
+    return '<ol class="podio' + (lado ? " podio--lado" : "") + '" data-n="' + topo.length + '">' + topo.map(function (x) {
       return '<li class="podio__lugar podio__lugar--' + x.pos + (x.g && x.g === meu && disputam().length > 1 ? " is-meu" : "") + '" data-g="' + x.g + '">' +
         '<span class="podio__selo">' + (x.pos === 1 ? I.svg("coroa") : "") + '<span class="selo selo--xl" data-g="' + x.g + '" aria-hidden="true">' + x.selo + "</span></span>" +
         '<p class="podio__nome">' + x.nome + '</p><p class="podio__v">' + pct(x.pontos) + "</p>" +
@@ -104,8 +107,8 @@
     var lista = itens.map(function (it) { return { nome: C.ativo(it.id).nome, pts: C.pontosDe(it) }; })
       .sort(function (a, b) { return b.pts - a.pts; });
     var bom = lista[0], ruim = lista[lista.length - 1];
-    var out = bom.pts > 0 ? "Quem mais ajudou foi <strong>" + bom.nome + "</strong> (" + pct(bom.pts) + ")" : "Nenhum ativo dela subiu";
-    if (ruim.pts < 0) out += (bom.pts > 0 ? ", e quem mais atrapalhou foi " : ". Quem mais atrapalhou foi ") + "<strong>" + ruim.nome + "</strong> (" + pct(ruim.pts) + ")";
+    var out = bom.pts > 0 ? "Quem mais ajudou foi o <strong>" + bom.nome + "</strong> (" + pct(bom.pts) + ")" : "Nenhum ativo dela subiu";
+    if (ruim.pts < 0) out += (bom.pts > 0 ? ", e quem mais atrapalhou foi o " : ". Quem mais atrapalhou foi o ") + "<strong>" + ruim.nome + "</strong> (" + pct(ruim.pts) + ")";
     return out + ".";
   }
 
@@ -116,6 +119,17 @@
   }
 
   function doGrupo(n) { return op.e.grupos.filter(function (g) { return g.g === n; })[0]; }
+
+  // no projetor, com mais de um grupo em 1º: quem são eles, no lugar da
+  // carteira de um só
+  function htmlEmpate(empate) {
+    var n = empate.length;
+    return '<section class="abre card is-venceu" data-g="0"><p class="card__kicker intro__tag">' + I.svg("trofeu") + 'Resultado</p><h1 tabindex="-1">Empate: Grupos\u00a0' +
+      F.lista(empate.map(function (y) { return y.g; })) + '</h1><p class="abre__txt">' + (n === 2 ? "Os dois" : "Os " + n) + " renderam <strong>" + pct(empate[0].pontos) + "</strong>.</p>" +
+      htmlDinheiro(empate[0].pontos) + '<ul class="abre__empate">' + empate.map(function (y) {
+        return "<li>" + Pecas.selo(y.g) + "<p><b>Grupo " + y.g + "</b><span>" + esc(Pecas.nomes(doGrupo(y.g).membros, 6)) + "</span></p></li>";
+      }).join("") + "</ul></section>";
+  }
 
   var cartao = null;        // a carteira desenhada embaixo da abertura (no computador)
 
@@ -144,8 +158,9 @@
       } else if (meu) {
         titulo = !venceu ? "Vocês ficaram em " + ordinal(x.pos) + " lugar" : empate.length > 1 ? "Empate no 1º lugar!" : "Vocês venceram!";
       } else {
-        titulo = empate.length > 1 ? "Empate: " + F.lista(empate.map(function (y) { return "Grupo " + y.g; })) : "O Grupo " + x.g + " venceu!";
+        titulo = "O Grupo " + x.g + " venceu!";
       }
+      if (!meu && empate.length > 1) return htmlEmpate(empate);
       var membros = doGrupo(x.g).membros;
       corpo = (rank.length > 1 ? '<p class="abre__txt">A ' + nome(x.melhor) + (meu ? " de vocês" : "") + " rendeu <strong>" + pct(x.pontos) + "</strong>.</p>" : "") +
         htmlDinheiro(x.pontos) + '<p class="abre__origem">' + origem(doGrupo(x.g).vale[x.melhor]) + "</p>" +

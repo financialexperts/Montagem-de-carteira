@@ -210,9 +210,11 @@
   // cai (o que foi feito continua no aparelho e vai sozinho quando ela volta)
   function faixa(el, e, g) {
     var sit = global.Rede.situacao();
+    // com muitos grupos, sobra menos lugar para os nomes no celular
+    var quantos = e.grupos.length > 3 ? 2 : 3;
     pintar(el,
       '<button class="faixa__grupo glass" type="button" data-acao="grupo" data-g="' + g.g + '">' + selo(g.g) +
-        '<span class="faixa__txt"><b>Grupo ' + g.g + "</b><small>" + esc(nomes(g.membros, 3, global.Jogo.userId())) + "</small></span></button>" +
+        '<span class="faixa__txt"><b>Grupo ' + g.g + "</b><small>" + esc(nomes(g.membros, quantos, global.Jogo.userId())) + "</small></span></button>" +
       (e.grupos.length > 1
         ? '<div class="faixa__rivais"><span class="faixa__rotulo">Os outros grupos</span><ul class="rivais">' + rivais(e.grupos, g.g) + "</ul></div>"
         : "") +

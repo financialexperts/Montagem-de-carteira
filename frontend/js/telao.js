@@ -75,7 +75,7 @@
         x.carts[c.id].mostrar({ g: g.g, itens: g.itens[c.id], verso: true, fechada: g.enviou, info: g.sit[c.id].ativos + " de " + c.ativos });
       });
       Pecas.pintar(x.el.querySelector(".tgrupo__sit"), Pecas.situacaoDoGrupo(g));
-      Pecas.pintar(x.el.querySelector(".tgrupo__quem"), Pecas.pessoas(g.membros, 7) + "<span>" + esc(Pecas.nomes(g.membros, 8)) + "</span>");
+      Pecas.pintar(x.el.querySelector(".tgrupo__quem"), Pecas.pessoas(g.membros, 7) + "<span>" + esc(Pecas.nomes(g.membros, 7)) + "</span>");
       x.el.classList.toggle("is-enviou", g.enviou);
       if (novo) E.tocar("entra");
       else if (g.enviou && !x.enviou) { E.tocar("envio"); E.faiscas(x.el.querySelector(".selo")); }

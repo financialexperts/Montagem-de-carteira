@@ -187,6 +187,7 @@
   function largar() {
     clearTimeout(repasse);
     eu = null;
+    assistindo = "";
     placar = null;
     guardarAqui();
   }

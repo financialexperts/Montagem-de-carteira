@@ -36,7 +36,7 @@
   function htmlCelula(a, c) {
     var onde = a.nome + " na " + nome(c);
     return '<div class="cel" data-c="' + c + '">' +
-      '<button class="por" type="button" data-por aria-label="Colocar ' + onde + '">' + I.svg("mais") + "<span>Escolher</span></button>" +
+      '<button class="por" type="button" data-por aria-label="Escolher ' + onde + '">' + I.svg("mais") + "<span>Escolher</span></button>" +
       '<div class="passo" role="group" aria-label="' + onde + '" hidden>' +
         '<button class="passo__b" type="button" data-passo="-1"></button>' +
         '<label class="passo__n"><input type="text" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Percentual de ' + onde + '"><span aria-hidden="true">%</span></label>' +
@@ -58,7 +58,7 @@
           '<span class="itile itile--sm">' + I.svg(cat.icone) + "</span>" + cat.nome + '</h2><ul class="cat__ativos">' +
           C.ATIVOS.filter(function (a) { return a.cat === cat.id; }).map(function (a) {
             return '<li class="ativo" data-id="' + a.id + '"><div class="ativo__info"><p class="ativo__nome">' + a.nome +
-              '</p><p class="ativo__sub">' + a.sub + '</p><p class="ativo__quem" aria-hidden="true" hidden></p></div>' +
+              '</p><p class="ativo__sub"><span>' + a.sub + '</span><b class="ativo__quem" aria-hidden="true" hidden></b></p></div>' +
               C.CARTEIRAS.map(function (c) { return htmlCelula(a, c.id); }).join("") + "</li>";
           }).join("") + "</ul></section>";
       }).join("") + "</div>" +
