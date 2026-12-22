@@ -54,7 +54,9 @@
   function chave() { return "montagem:" + user.id; }
 
   function guardarAqui() {
-    try { localStorage.setItem(chave(), JSON.stringify({ nome: nome, grupo: grupoAnterior, eu: eu })); } catch (err) {}
+    try {
+      localStorage.setItem(chave(), JSON.stringify({ nome: nome, grupo: grupoAnterior, linha: eu && picksDe(eu) }));
+    } catch (err) {}
   }
 
   function lerDaqui() {
@@ -73,21 +75,29 @@
     return out;
   }
 
-  function picks() {
-    var out = { v: 1, p: eu.p, g: eu.g, t: eu.t, e: envioParaGuardar(eu.e), r: eu.r };
-    C.CARTEIRAS.forEach(function (c) { out[c.id] = eu.c[c.id]; });
+  // sempre com os ativos na mesma ordem: assim dá para comparar duas versões
+  function picksDe(x) {
+    var out = { v: 1, p: x.p, g: x.g, t: x.t, e: envioParaGuardar(x.e), r: x.r };
+    C.CARTEIRAS.forEach(function (c) { out[c.id] = P.juntarMapas(x.c[c.id], {}); });
     return out;
+  }
+
+  function minhaLinha() {
+    return dados().alunos.filter(function (a) { return a.user === user.id; })[0] || null;
+  }
+
+  // falta alguma coisa na minha linha do banco?
+  function falta() {
+    var m = minhaLinha();
+    return !m || JSON.stringify(picksDe(m)) !== JSON.stringify(picksDe(eu));
   }
 
   // scores: o resultado do grupo, depois da revelação (é o que o professor
   // consulta no painel do Supabase; o jogo não usa)
   var placar = null;
-  var gravado = "";
   function gravar() {
-    var k = picks();
-    gravado = JSON.stringify(k);
     guardarAqui();
-    R.gravar(R.ALUNO, { nome: eu.nome, picks: k, scores: placar || {} });
+    R.gravar(R.ALUNO, { nome: eu.nome, picks: picksDe(eu), scores: placar || {} });
   }
 
   /* ============ juntar o que os colegas mudaram ============ */
@@ -98,9 +108,9 @@
     if (eu) {
       // a mesma conta entrou depois em outro aparelho (ou em outro grupo): este
       // aqui vai atrás
-      var minha = d.alunos.filter(function (a) { return a.user === user.id; })[0];
+      var minha = minhaLinha();
       if (minha && minha.t > eu.t) {
-        eu = { p: minha.p, g: minha.g, t: minha.t, nome: minha.nome, c: minha.c, e: minha.e, r: minha.r };
+        eu = daLinha(minha);
         guardarAqui();
       }
       // o professor abriu outra partida no lugar desta: volta para a entrada
@@ -109,13 +119,19 @@
         largar();
         avisos.forEach(function (fn) { fn({ tipo: "nova" }); });
       } else {
-        juntarColegas(d);
+        juntarColegas();
+      }
+    } else if (assistindo) {
+      var outra = P.trocada(assistindo, d);
+      if (outra && !outra.x) {
+        assistindo = "";
+        avisos.forEach(function (fn) { fn({ tipo: "nova" }); });
       }
     }
     ouvintes.forEach(function (fn) { fn(); });
   }
 
-  function juntarColegas(d) {
+  function juntarColegas() {
     var g = meuGrupo();
     if (!g) return;
     var mudancas = [];
@@ -141,10 +157,8 @@
     // depois que os colegas param de mexer: se quem montou sair do grupo, o
     // trabalho dele continua aqui.
     clearTimeout(repasse);
-    if (JSON.stringify(picks()) !== gravado) {
-      repasse = setTimeout(function () {
-        if (eu && JSON.stringify(picks()) !== gravado) gravar();
-      }, 5000 + Math.random() * 4000);
+    if (falta()) {
+      repasse = setTimeout(function () { if (eu && falta()) gravar(); }, 5000 + Math.random() * 4000);
     }
   }
 
@@ -287,42 +301,32 @@
   }
 
   /* ============ começar ============ */
+  function daLinha(a) { return { p: a.p, g: a.g, t: a.t, nome: a.nome, c: a.c, e: a.e, r: a.r }; }
+
   // Volta para a partida em que o aluno estava, se ela ainda vale: a deste
-  // aparelho ou a do banco (entrou em outro), a que for mais nova.
+  // aparelho ou a do banco (entrou em outro), a que for mais nova. É chamado
+  // depois da primeira leitura do banco (app.js).
   function abrir(u) {
     user = u;
     var aqui = lerDaqui();
     nome = aqui.nome || "";
     grupoAnterior = aqui.grupo || 0;
-    if (aqui.eu) {
-      var a = P.ler([{ user_id: user.id, player_name: aqui.eu.nome, updated_at: 0, picks: {
-        p: aqui.eu.p, g: aqui.eu.g, t: aqui.eu.t, c1: (aqui.eu.c || {}).c1, c2: (aqui.eu.c || {}).c2,
-        e: aqui.eu.e && envioGuardado(aqui.eu.e), r: aqui.eu.r } }], []).alunos[0];
-      if (a) eu = { p: a.p, g: a.g, t: a.t, nome: a.nome, c: a.c, e: a.e, r: a.r };
+    if (aqui.linha) {
+      // passa pela mesma conferência das linhas do banco
+      var a = P.ler([{ user_id: user.id, player_name: nome, picks: aqui.linha }], []).alunos[0];
+      if (a) eu = daLinha(a);
     }
-    var minha = dados().alunos.filter(function (x) { return x.user === user.id; })[0];
+    var minha = minhaLinha();
     if (minha) {
-      if (!nome) nome = minha.nome;
-      if (!grupoAnterior) grupoAnterior = minha.g;
-      if (!eu || minha.t > eu.t) eu = { p: minha.p, g: minha.g, t: minha.t, nome: minha.nome, c: minha.c, e: minha.e, r: minha.r };
-      else gravado = "";
+      nome = nome || minha.nome;
+      grupoAnterior = grupoAnterior || minha.g;
+      if (!eu || minha.t > eu.t) eu = daLinha(minha);
     }
-    if (eu && !P.aindaVale(eu.p, dados(), R.agora())) largar();
+    if (eu && !P.aindaVale(eu.p, dados(), R.agora(), eu.t)) largar();
+    // o que ficou só neste aparelho (a internet caiu antes de gravar) vai agora
+    if (eu && falta()) gravar();
     R.ouvir(sincronizar);
     sincronizar();
-    // o que ficou só neste aparelho (sem conexão, na outra vez) vai pro banco
-    if (eu && JSON.stringify(picks()) !== gravado && !minha) gravar();
-  }
-
-  // o envio guardado neste aparelho já está no formato da tela (listas); aqui
-  // volta para o formato do banco, pra passar pela mesma conferência
-  function envioGuardado(e) {
-    var out = { t: e.t, ok: e.ok, por: e.por };
-    C.CARTEIRAS.forEach(function (c) {
-      out[c.id] = {};
-      (Array.isArray(e[c.id]) ? e[c.id] : []).forEach(function (it) { if (it) out[c.id][it.id] = it.pct; });
-    });
-    return out;
   }
 
   global.Jogo = {

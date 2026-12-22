@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Montagem de Carteira - Financial Experts</title>
+<meta name="description" content="Competição entre grupos: cada grupo monta 2 carteiras de investimentos, e vence quem tiver a carteira com a maior rentabilidade.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F7F7FA" id="meta-theme-color">
+<!-- a prévia do link no WhatsApp e nas redes -->
+<meta property="og:title" content="Montagem de Carteira">
+<meta property="og:description" content="Competição entre grupos: cada grupo monta 2 carteiras de investimentos, e vence quem tiver a carteira com a maior rentabilidade.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Financial Experts">
+<meta property="og:url" content="https://financialexperts.github.io/Montagem-de-carteira/">
+<meta property="og:image" content="https://financialexperts.github.io/Montagem-de-carteira/frontend/img/link-montagem.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="frontend/img/favicon.png">
+<link rel="apple-touch-icon" href="frontend/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="frontend/css/styles.css">
+<link rel="stylesheet" href="frontend/css/jogo.css">
+<link rel="stylesheet" href="frontend/css/palco.css">
+<link rel="stylesheet" href="frontend/css/login.css">
+<link rel="stylesheet" href="frontend/css/outros-sistemas.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="brand" href="index.html" aria-label="Recarregar a página">
+      <img class="brand__logo brand__logo--light" src="frontend/img/finexperts-preto.png" alt="Financial Experts">
+      <img class="brand__logo brand__logo--dark" src="frontend/img/financial-experts-branco.png" alt="Financial Experts">
+    </a>
+    <span class="brand__sep" aria-hidden="true"></span>
+    <p class="topbar__title"><span data-icon="carteira"></span><span class="topbar__text">Montagem de Carteira</span></p>
+
+    <!-- a página com todos os sistemas da Financial Experts -->
+    <a class="outros" href="https://financialexperts.github.io/Todos-os-Sistemas/" aria-label="Acessar outros sistemas" title="Acessar outros sistemas">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5" rx="1.4"/><rect x="9.5" y="1.5" width="5" height="5" rx="1.4"/><rect x="1.5" y="9.5" width="5" height="5" rx="1.4"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.4"/></svg>
+      <span class="outros__longo">Acessar outros sistemas</span><span class="outros__curto">Outros sistemas</span>
+    </a>
+
+    <!-- quem entrou e o botão de sair (session.js) -->
+    <div class="userbox" id="userbox" hidden>
+      <span class="userbox__name" id="userbox-name"></span>
+      <button class="btn btn--ghost glass btn--sm" id="btn-logout" type="button">Sair</button>
+    </div>
+
+    <button class="iconbtn glass" id="tema" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema claro e escuro">
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ O LOGIN ============ -->
+  <!-- até alguém entrar, o session.js mostra uma destas telas no lugar do
+       jogo; a de entrar / criar conta é montada pelo auth.js -->
+  <section id="view-loading" class="loading">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>Carregando…</p>
+  </section>
+  <section id="view-setup" class="panel" hidden></section>
+  <section id="view-auth" class="panel auth" hidden data-capa="montagem"
+    data-tag="Montagem de Carteira" data-title="Monte a carteira que mais rende."
+    data-text="Em grupo, escolha os ativos, divida o dinheiro e dispute com a turma."></section>
+
+  <div id="view-app" hidden>
+
+  <!-- ============ AS TELAS DO JOGO ============ -->
+  <!-- uma de cada vez; quem decide qual é o app.js -->
+
+  <!-- ---- procurando a partida (e o aviso de quando falta internet) ---- -->
+  <section class="tela loading" id="tela-procurando">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="procurando-texto" role="status">Procurando a partida…</p>
+  </section>
+
+  <!-- ---- a entrada: o nome e o grupo (entrada.js) ---- -->
+  <section class="tela entrada" id="tela-entrada" hidden aria-labelledby="entrada-title">
+    <div class="entrada__intro">
+      <p class="card__kicker intro__tag"><span data-icon="trofeu"></span>Competição entre grupos</p>
+      <h1 id="entrada-title" tabindex="-1">Qual grupo monta a carteira que mais rende?</h1>
+      <p class="intro__lead">Cada grupo monta 2 carteiras de investimentos. Vence o grupo que tiver a carteira com a maior rentabilidade.</p>
+    </div>
+
+    <form class="card entrada__form" id="form-entrada" novalidate>
+      <h2 class="invcard__title" id="entrada-form-title">Entrar no jogo</h2>
+      <!-- de quem é a partida, ou o que fazer quando a última já terminou -->
+      <div id="entrada-partida"></div>
+
+      <div id="entrada-campos">
+        <div class="field">
+          <label for="entrada-nome">Seu nome</label>
+          <div class="input" id="entrada-nome-box">
+            <input id="entrada-nome" type="text" autocomplete="name" maxlength="40" placeholder="Nome e sobrenome">
+          </div>
+        </div>
+
+        <fieldset class="field grupos" aria-describedby="entrada-quem">
+          <legend>Seu grupo</legend>
+          <span class="hint">O professor vai falar qual é o seu.</span>
+          <div class="grupos__lista" id="entrada-grupos"></div>
+          <p class="grupos__quem" id="entrada-quem" aria-live="polite"></p>
+        </fieldset>
+
+        <p class="error" role="alert" id="entrada-erro"></p>
+        <button class="btn btn--primary glass fx entrada__ok" type="submit" id="entrada-ok"></button>
+      </div>
+      <button class="linklike" type="button" id="entrada-voltar" hidden></button>
+    </form>
+
+    <!-- as 2 carteiras que cada grupo monta (na cor do grupo escolhido) -->
+    <ol class="entrada__passos" aria-label="Como funciona">
+      <li>
+        <div class="entrada__cart" data-demo="c1" aria-hidden="true"></div>
+        <p><strong>Escolham 5 ativos</strong> para a Carteira 1 e <strong>2 ativos</strong> para a Carteira 2.</p>
+      </li>
+      <li>
+        <div class="entrada__cart" data-demo="c2" aria-hidden="true"></div>
+        <p><strong>Definam o percentual</strong> de cada ativo. O resultado sai para todos ao mesmo tempo.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ---- montar as 2 carteiras (montagem.js) ---- -->
+  <section class="tela" id="tela-jogo" hidden>
+    <h1 class="sr-only" id="jogo-title" tabindex="-1">Montem as carteiras do grupo</h1>
+    <div class="faixa" data-faixa></div>
+    <div id="jogo-mesa"></div>
+  </section>
+
+  <!-- ---- já enviou: esperar os outros grupos (espera.js) ---- -->
+  <section class="tela" id="tela-espera" hidden>
+    <div class="faixa" data-faixa></div>
+    <div id="espera-corpo"></div>
+  </section>
+
+  <!-- ---- a revelação (palco.js) ---- -->
+  <section class="tela" id="tela-palco" hidden aria-label="Revelação do resultado"></section>
+
+  <!-- ---- o ranking dos grupos (resultado.js) ---- -->
+  <section class="tela" id="tela-resultado" hidden></section>
+
+  <!-- ---- a tela do professor, para o projetor (telao.js) ---- -->
+  <section class="tela" id="tela-telao" hidden></section>
+
+  <p class="sr-only" id="live" aria-live="polite"></p>
+
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Copyright © 2026 Financial Experts.</p>
+  </div>
+</footer>
+
+<!-- o aviso do pé da tela (toast.js) e as faíscas e o confete (efeitos.js) -->
+<div class="toast" id="toast" role="status" hidden>
+  <p class="toast__text" id="toast-text"></p>
+  <button class="toast__close" id="toast-close" type="button" aria-label="Fechar o aviso"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+</div>
+<canvas class="lfx" id="fx-canvas" aria-hidden="true"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script src="frontend/js/config.js"></script>
+<script src="frontend/js/supabaseClient.js"></script>
+<!-- os dados e as regras vêm antes: os módulos do frontend leem deles assim
+     que carregam -->
+<script src="backend/js/carteira.js"></script>
+<script src="backend/js/partida.js"></script>
+<script src="backend/js/roteiro.js"></script>
+<script src="frontend/js/format.js"></script>
+<script src="frontend/js/icons.js"></script>
+<script src="frontend/js/toast.js"></script>
+<script src="frontend/js/dialog.js"></script>
+<script src="frontend/js/efeitos.js"></script>
+<script src="frontend/js/rede.js"></script>
+<script src="frontend/js/jogo.js"></script>
+<script src="frontend/js/professor.js"></script>
+<script src="frontend/js/pecas.js"></script>
+<script src="frontend/js/entrada.js"></script>
+<script src="frontend/js/montagem.js"></script>
+<script src="frontend/js/espera.js"></script>
+<script src="frontend/js/palco.js"></script>
+<script src="frontend/js/resultado.js"></script>
+<script src="frontend/js/telao.js"></script>
+<script src="frontend/js/auth.js"></script>
+<script src="frontend/js/google-auth.js"></script>
+<script src="frontend/js/ui.js"></script>
+<script src="frontend/js/session.js"></script>
+<script src="frontend/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,355 @@
+/* ---------- Design tokens ---------- */
+:root{
+  --bg:#E9E9EE;
+  --bg-grid:rgba(39,34,89,.05);
+  --surface:#FFFFFF;
+  --surface-2:#F9F8FA;
+  --ink:#272259;
+  --ink-soft:#57537E;
+  --muted:#656285;
+  --line:#DCDCE4;
+  --line-strong:#BEBDCD;
+  --accent:#2FE39A;
+  --accent-hover:#28C183;
+  --accent-ink:#1B6F65;
+  --accent-soft:#DFF7EC;
+  --accent-contrast:#151238;
+  --warm:#D97B2B;
+  --warm-soft:#F7E3CE;
+  --danger:#B3322A;
+  --focus:#21867A;
+  /* as cores dos quadrinhos de ícone */
+  --violet:#6C5CE7;
+  --violet-soft:#EDEAFF;
+  --blue:#2B74E0;
+  --blue-soft:#E2EEFE;
+  --pink:#DE3F68;
+  --pink-soft:#FDE5EC;
+  --amber:#B87B00;
+  --amber-soft:#FFF1CC;
+  --radius:16px;
+  /* a altura da barra do topo: o que gruda embaixo dela desconta o --header-h */
+  --topbar-h:60px;
+  --header-h:var(--topbar-h);
+  --shadow-sm:0 1px 2px rgba(39,34,89,.06);
+  --shadow:0 1px 2px rgba(39,34,89,.05), 0 14px 32px -20px rgba(39,34,89,.45);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --ff-display:"Bricolage Grotesque","Inter",system-ui,sans-serif;
+  --ff-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ff-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --icon-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5l3.2 3.2L13 4.5'/%3E%3C/svg%3E");
+  --icon-warning:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M8 1.6 15 14H1L8 1.6z'/%3E%3Cpath stroke='%23000' stroke-width='1.6' stroke-linecap='round' d='M8 6.4v3.4'/%3E%3Ccircle cx='8' cy='12.1' r='.9' fill='%23000'/%3E%3C/svg%3E");
+  --icon-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' d='M4.5 4.5l7 7M11.5 4.5l-7 7'/%3E%3C/svg%3E");
+  --icon-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M6 3.5 10.5 8 6 12.5'/%3E%3C/svg%3E");
+  /* o selo verde de etapa concluída (desenho já na cor final) */
+  --badge-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23151238' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3L12.5 5'/%3E%3C/svg%3E");
+}
+/* Tema escuro: os mesmos tons do Sistema de Presença, os cinzas-grafite do
+   macOS (fundo quase preto, cartões em grafite, texto branco-gelo e cinzas
+   neutros), no lugar do azul-marinho. O verde da marca continua o mesmo; os
+   fundos suaves (selos, quadrinhos, anel de foco) são a própria cor
+   misturada no cartão. */
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#111113;
+  --bg-grid:rgba(255,255,255,.035);
+  --surface:#1C1C1E;
+  --surface-2:#212123;
+  --ink:#F5F5F7;
+  --ink-soft:#C7C7CC;
+  --muted:#A1A1A6;
+  --line:#38383A;
+  --line-strong:#48484A;
+  --accent:#3CEFA2;
+  --accent-hover:#33CB8A;
+  --accent-ink:#5FF5B7;
+  --accent-soft:color-mix(in srgb,var(--accent) 16%,var(--surface));
+  --accent-contrast:#111113;
+  --warm:#FF9F0A;
+  --warm-soft:color-mix(in srgb,var(--warm) 16%,var(--surface));
+  --danger:#FF453A;
+  --focus:#3CEFA2;
+  --violet:#AC9FFF;
+  --violet-soft:color-mix(in srgb,var(--violet) 18%,var(--surface));
+  --blue:#72AAFF;
+  --blue-soft:color-mix(in srgb,var(--blue) 18%,var(--surface));
+  --pink:#FF7E9E;
+  --pink-soft:color-mix(in srgb,var(--pink) 18%,var(--surface));
+  --amber:#FFC94D;
+  --amber-soft:color-mix(in srgb,var(--amber) 16%,var(--surface));
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 16px 34px -22px rgba(0,0,0,.9);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--ff-body);
+  color:var(--ink);
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--bg-grid) 1px,transparent 1px),linear-gradient(90deg,var(--bg-grid) 1px,transparent 1px);
+  background-size:28px 28px;
+  line-height:1.5;
+  font-size:16px;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+/* títulos com as linhas equilibradas e textos sem palavra sozinha na última
+   linha (onde o navegador ainda não sabe fazer isso, nada muda) */
+h1,h2,h3{font-family:var(--ff-display);font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* um valor ("R$ 174.012", "5 ativos") nunca quebra no meio */
+.nw{white-space:nowrap}
+
+/* a largura da página (o --wrap muda ela numa página só) */
+.wrap{max-width:var(--wrap,1080px);margin:0 auto;padding:0 20px}
+
+/* ---------- Liquid glass ---------- */
+.glass{
+  position:relative;
+  isolation:isolate;
+  background:color-mix(in srgb,var(--surface) 62%,transparent);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  transition:transform .4s var(--spring),background .2s,border-color .2s,box-shadow .25s,color .2s;
+}
+.glass::before,.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.glass::before{
+  background:linear-gradient(165deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%);
+  opacity:.5;
+  mix-blend-mode:overlay;
+}
+[data-theme="dark"] .glass::before{opacity:.16}
+.glass::after{
+  background:radial-gradient(160px 160px at var(--gx,50%) var(--gy,40%),color-mix(in srgb,var(--accent) 65%,white),transparent 70%);
+  opacity:0;
+  transition:opacity .35s;
+}
+/* os efeitos de "mouse em cima" só onde existe mouse: no toque o navegador
+   deixa o :hover grudado depois do toque */
+@media (hover:hover){
+  .glass:hover::after{opacity:.28}
+  .glass:hover{box-shadow:var(--shadow)}
+}
+.glass:active{transform:scale(.97)}
+
+/* ---------- Topbar ---------- */
+.topbar{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 70%,transparent);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(255,255,255,.5) inset}
+[data-theme="dark"] .topbar{box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.topbar__in{display:flex;align-items:center;gap:14px;min-height:var(--topbar-h)}
+/* o padding em cima e embaixo só aumenta a área de toque (36px) */
+.brand{display:flex;align-items:center;gap:12px;flex:none;padding:5px 0;text-decoration:none;border-radius:8px;transition:opacity .15s}
+.brand:hover{opacity:.8}
+.brand__logo{height:26px;width:auto;flex:none;display:block}
+[data-theme="light"] .brand__logo--dark{display:none}
+[data-theme="dark"] .brand__logo--light{display:none}
+.brand__sep{width:1px;height:22px;background:var(--line-strong);flex:none}
+/* o nome do jogo, ao lado do logo */
+.topbar__title{display:flex;align-items:center;gap:8px;min-width:0;margin-right:auto;font-family:var(--ff-display);font-weight:600;font-size:15px;letter-spacing:-.01em;line-height:1.2;color:var(--ink);white-space:nowrap}
+.topbar__title .ico{flex:none;width:17px;height:17px;color:var(--accent-ink)}
+.topbar__text{overflow:hidden;text-overflow:ellipsis}
+
+/* quem entrou e o botão de sair */
+.userbox{display:flex;align-items:center;gap:10px;flex:none;min-width:0;margin-right:2px}
+.userbox__name{max-width:200px;font-size:13px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* da altura do botão do tema (36px), pra o dedo acertar */
+.btn.btn--sm{flex:none;min-height:36px;padding:8px 12px;font-size:13px;border-radius:9px}
+
+/* ---------- Login (o mesmo do Fluxo de Caixa) ---------- */
+/* Carregando, o aviso de quando o login não funciona e a tela de entrar /
+   criar conta / esqueci a senha. As abas de entrar e criar conta são
+   .authtabs/.authtab, como na Teoria das caixas. */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:120px 0;color:var(--muted);font-size:14px}
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent-ink);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.setup-card{max-width:560px;margin:60px auto;padding:24px}
+.setup-card code{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:var(--ff-mono);font-size:.92em}
+.card__sub{margin-top:6px;font-size:13.5px;color:var(--muted)}
+.card__body{padding:20px 22px 22px}
+
+.field+.field{margin-top:18px}
+.field label{display:block;font-weight:500;font-size:14.5px;margin-bottom:2px}
+.field .hint{display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.input{display:flex;align-items:center;gap:8px;border:1px solid var(--line-strong);background:var(--surface-2);border-radius:11px;padding:0 12px;transition:border-color .15s,box-shadow .15s}
+.input:focus-within{border-color:var(--focus);box-shadow:0 0 0 3px var(--accent-soft)}
+.input.is-error{border-color:var(--danger)}
+.input input{flex:1;min-width:0;border:0;background:transparent;padding:13px 0;font-family:var(--ff-body);font-size:16px;font-weight:400;color:var(--ink)}
+.input input:focus{outline:none}
+.input input::placeholder{color:var(--muted);opacity:.6}
+/* tira o fundo azul/amarelo que o navegador põe nos campos preenchidos
+   sozinhos (login salvo) */
+.input input:-webkit-autofill,
+.input input:-webkit-autofill:hover,
+.input input:-webkit-autofill:focus{
+  -webkit-text-fill-color:var(--ink);
+  caret-color:var(--ink);
+  -webkit-box-shadow:0 0 0 1000px var(--surface-2) inset;
+  box-shadow:0 0 0 1000px var(--surface-2) inset;
+  transition:background-color 9999s ease-in-out 0s;
+}
+.error{display:none;align-items:center;gap:6px;color:var(--danger);font-size:12.5px;margin-top:8px;overflow-wrap:anywhere}
+.error.is-on{display:flex}
+.error::before{content:"";flex:none;width:12px;height:12px;background-color:currentColor;-webkit-mask:var(--icon-warning) center/contain no-repeat;mask:var(--icon-warning) center/contain no-repeat}
+.ok{display:none;align-items:center;gap:6px;color:var(--accent-ink);font-size:12.5px;margin-top:8px;line-height:1.5}
+.ok.is-on{display:flex}
+.ok::before{content:"";flex:none;width:12px;height:12px;background-color:currentColor;-webkit-mask:var(--icon-check) center/contain no-repeat;mask:var(--icon-check) center/contain no-repeat}
+.linklike{display:block;margin:14px auto 0;background:none;border:0;padding:2px;color:var(--accent-ink);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+/* na tela de toque, o "Esqueceu a senha?" com área maior, sem mudar de lugar */
+@media (pointer:coarse){.linklike{margin-top:4px;padding:10px 8px}}
+
+/* ---------- Continuar com o Google ---------- */
+/* O botão do Google no alto de "Entrar" e de "Criar conta" (google-auth.js)
+   e a linha "ou" entre ele e o formulário de e-mail. Tem a altura, o canto e
+   a letra dos outros botões e segue o tema; só o "G" é do Google, com as
+   quatro cores oficiais (não muda nem no escuro). Enquanto a tela do Google
+   abre, o "G" vira um círculo girando. */
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-sm);color:var(--ink);font-family:var(--ff-body);font-weight:600;font-size:14.5px;line-height:1.3;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s,border-color .2s,box-shadow .25s,transform .4s cubic-bezier(.34,1.56,.64,1)}
+@media (hover:hover){.gbtn:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 5%,var(--surface));border-color:color-mix(in srgb,var(--ink) 22%,var(--line-strong));box-shadow:var(--shadow)}}
+.gbtn:active:not(:disabled){transform:scale(.98)}
+.gbtn:disabled{cursor:progress}
+/* no celular, da altura dos outros botões (que crescem um pouco lá) */
+@media (max-width:720px){.gbtn{padding:13px 14px}}
+.gbtn__logo{flex:none;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E") center/contain no-repeat}
+.gbtn.is-loading .gbtn__logo{background:none;border:2px solid var(--line-strong);border-top-color:var(--accent-ink);border-radius:50%;animation:spin .7s linear infinite}
+.gbtn__text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.authsep{display:flex;align-items:center;gap:12px;margin:18px 0;font-family:var(--ff-mono);font-size:11px;line-height:1;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.authsep::before,.authsep::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:40px;align-items:center;padding:36px 0 60px;min-height:calc(100vh - 200px)}
+.auth__intro h1{margin-top:14px;font-size:clamp(28px,4.4vw,42px);line-height:1.08;max-width:14ch}
+.auth__intro p:not(.card__kicker){margin-top:16px;max-width:44ch;color:var(--ink-soft);font-size:15.5px}
+.auth__intro strong{font-weight:600;color:var(--ink)}
+.auth__card{padding-bottom:6px}
+.authtabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:18px 18px 0}
+.authtab{text-align:left;border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px;font-family:var(--ff-display);font-weight:600;font-size:14.5px;letter-spacing:-.01em;cursor:pointer;box-shadow:var(--shadow-sm)}
+.authtab:hover{border-color:var(--line-strong)}
+.authtab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast);transform:translateY(-1px)}
+/* o botão sozinho no pé do cartão, sem a linha de cima (vale por cima do
+   .actions, que vem depois) */
+.actions.actions--1{border-top:0;padding-top:4px;margin-top:20px}
+.iconbtn{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);cursor:pointer;box-shadow:var(--shadow-sm)}
+.iconbtn:hover{border-color:var(--line-strong)}
+.iconbtn svg{position:absolute;top:50%;left:50%;width:17px;height:17px;stroke:var(--ink-soft);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transform:translate(-50%,-50%);transition:opacity .35s,transform .5s var(--spring)}
+[data-theme="dark"] .icon-moon{opacity:0;transform:translate(-50%,-50%) rotate(-100deg) scale(.4)}
+[data-theme="light"] .icon-sun{opacity:0;transform:translate(-50%,-50%) rotate(100deg) scale(.4)}
+
+/* ---------- Cartões ---------- */
+@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.panel:not([hidden]){animation:panelIn .45s cubic-bezier(.16,1,.3,1)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card__kicker{font-family:var(--ff-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* o título de cada seção, com o quadrinho do ícone do lado */
+.head{display:flex;align-items:flex-start;gap:14px}
+.head > div{min-width:0}
+
+/* ---------- Quadrinhos de ícone ---------- */
+/* --t é a cor do desenho e --ts a do fundo; cada tom troca as duas */
+.itile{--t:var(--ink-soft);--ts:var(--surface-2);position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ts);color:var(--t);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t) 16%,transparent)}
+.itile .ico{width:52%;height:52%}
+.itile--xs{width:26px;height:26px;border-radius:8px}
+.itile--xs .ico{width:62%;height:62%}
+.itile--sm{width:36px;height:36px;border-radius:11px}
+.itile--lg{width:48px;height:48px;border-radius:14px}
+.itile--green{--t:var(--accent-ink);--ts:var(--accent-soft)}
+.itile--violet{--t:var(--violet);--ts:var(--violet-soft)}
+.itile--blue{--t:var(--blue);--ts:var(--blue-soft)}
+.itile--pink{--t:var(--pink);--ts:var(--pink-soft)}
+.itile--amber{--t:var(--amber);--ts:var(--amber-soft)}
+
+/* ---------- Ícones animados ---------- */
+/* O ui.js põe .is-poked num .fx quando o mouse entra, quando é tocado ou
+   quando recebe o foco; cada ícone lá dentro faz a sua animação uma vez. */
+.ico{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ico *{transform-box:fill-box;transform-origin:center}
+.ico .ico-hands{transform-box:view-box;transform-origin:12px 12px}
+.ico .ico-line{stroke-dasharray:1}
+.ico .ico-pips{stroke-width:2.6}
+.ico .ico-thin{stroke-width:1.4}
+
+@keyframes ico-hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-4px)}60%{transform:translateY(0)}80%{transform:translateY(-1.5px)}}
+@keyframes ico-spin{to{transform:rotate(360deg)}}
+@keyframes ico-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ico-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.3}}
+@keyframes ico-shake{0%,100%{transform:none}20%{transform:translateX(-2px) rotate(-10deg)}40%{transform:translateX(2px) rotate(10deg)}60%{transform:translateX(-1px) rotate(-5deg)}80%{transform:translateX(1px)}}
+@keyframes ico-drop{0%{transform:none;opacity:1}55%{transform:translateY(4px);opacity:0}56%{transform:translateY(-4px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes ico-lift{0%,100%{transform:none}40%{transform:translateY(-3.5px) rotate(-6deg)}}
+@keyframes ico-flip{0%,100%{transform:none}50%{transform:scaleX(-1)}}
+@keyframes ico-tilt{0%,100%{transform:none}30%{transform:rotate(-9deg)}65%{transform:rotate(6deg)}}
+@keyframes ico-slide-r{50%{transform:translateX(6px)}}
+@keyframes tile-bump{0%,100%{transform:none}40%{transform:scale(1.1)}}
+
+.fx.is-poked .itile{animation:tile-bump .45s var(--spring)}
+.fx.is-poked .ico--relogio .ico-hands{animation:ico-spin .9s cubic-bezier(.45,0,.2,1)}
+.fx.is-poked .ico-line{animation:ico-draw .7s ease-out}
+.fx.is-poked .ico--alerta .ico-mark{animation:ico-pulse .45s ease 2}
+/* os ícones que são só deste jogo estão no jogo.css */
+.fx.is-poked .ico--lampada .ico-rays{animation:ico-pulse .45s ease 2}
+
+/* ---------- Botões ---------- */
+.actions{display:flex;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;padding:12px 14px;font-weight:600;font-size:14.5px;line-height:1.3;cursor:pointer;border:1px solid var(--line-strong);text-decoration:none;color:inherit}
+.btn [data-icon]{flex:none}
+.btn .ico{width:18px;height:18px}
+.btn--primary{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+@media (hover:hover){.btn--primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}}
+.btn--primary:disabled{opacity:.6;cursor:default}
+@media (hover:hover){.btn--ghost:hover{border-color:var(--line-strong);background:var(--surface-2)}}
+
+/* ---------- A abertura ---------- */
+.intro__tag{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+.intro__tag .ico{width:14px;height:14px}
+.intro__lead{margin-top:12px;max-width:56ch;color:var(--ink-soft);font-size:15px}
+
+/* ---------- Os títulos das seções ---------- */
+.invcard__title{font-size:clamp(21px,2.6vw,26px);line-height:1.15}
+.invcard__sub{margin-top:5px;font-size:14.5px;color:var(--ink-soft)}
+
+/* o selo verde de concluído */
+@keyframes badge-pop{from{transform:scale(0)}to{transform:none}}
+
+/* ---------- Footer ---------- */
+footer{margin-top:46px;border-top:1px solid var(--line);padding:22px 0 40px;font-size:13px;color:var(--muted);text-align:center}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  /* o login: o texto em cima, centralizado, e o cartão embaixo */
+  .auth{grid-template-columns:1fr;gap:26px;padding-top:20px;min-height:0}
+  .auth__intro{text-align:center}
+  .auth__intro p:not(.card__kicker){margin-left:auto;margin-right:auto}
+  .auth__intro h1{margin-left:auto;margin-right:auto}
+}
+
+@media (max-width:1040px){
+  /* na barra do topo só cabe o botão de sair */
+  .userbox__name{display:none}
+}
+
+@media (max-width:720px){
+  .wrap{padding:0 16px}
+  .auth{padding:28px 0 32px}
+  .auth__intro h1{max-width:none}
+  .card__body{padding:18px 18px 20px}
+  .actions{flex-direction:column-reverse}
+  .btn{padding:13px 14px}
+
+  .head{gap:12px}
+  .head .itile--lg{width:42px;height:42px;border-radius:12px}
+}
+
+@media (max-width:560px){
+  /* na barra do topo, só o logo, o sair e o tema */
+  .brand{margin-right:auto}
+  .brand__sep,.topbar__title{display:none}
+}
+@media (max-width:380px){
+  .card__body{padding:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}

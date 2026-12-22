@@ -26,6 +26,7 @@
   var PROF_PRESENTE = 10 * MIN;          // sem sinal do professor por mais que isso, os alunos podem revelar
   var PROF_VALE = 4 * 60 * MIN;          // até quando dá para voltar para a partida de um professor
   var LIVRE_VALE = 90 * MIN;             // a partida livre parada por mais que isso acabou
+  var FOLGA = 5000;                      // depois da revelação, o que ainda vale (ver ateEla)
 
   /* ============ ler as linhas do banco ============ */
   // O que vem do banco foi escrito por outro aparelho: aqui só passa o que
@@ -139,7 +140,20 @@
       .map(function (a) { return { id: a.id, pct: mapa[a.id][0] }; });
   }
 
-  function juntarGrupo(g, membros) {
+  // O que alguém muda depois que o resultado saiu não vale: já sabendo quanto
+  // cada ativo rendeu, seria fácil (um celular em modo avião, por exemplo,
+  // continuaria mexendo). A folga é para quem estava mexendo bem na hora: o
+  // aviso leva um instante para chegar a cada aparelho.
+  function ateEla(mapa, limite) {
+    if (!limite) return mapa;
+    var out = {};
+    Object.keys(mapa).forEach(function (id) { if (mapa[id][1] <= limite) out[id] = mapa[id]; });
+    return out;
+  }
+
+  // revelada (opcional) = a hora em que o resultado saiu
+  function juntarGrupo(g, membros, revelada) {
+    var limite = revelada ? revelada + FOLGA : 0;
     var out = {
       g: g,
       membros: membros.slice().sort(function (a, b) { return a.t - b.t || (a.user < b.user ? -1 : 1); }),
@@ -149,10 +163,12 @@
       sit: {},        // o que falta em cada uma (Carteira.situacao)
       vale: {}        // o que vale na disputa: a carteira completa, ou null
     };
-    membros.forEach(function (m) { out.envio = envioMaisNovo(out.envio, m.e); });
+    membros.forEach(function (m) {
+      if (!limite || (m.e && m.e.t <= limite)) out.envio = envioMaisNovo(out.envio, m.e);
+    });
     out.enviou = !!(out.envio && out.envio.ok);
     C.CARTEIRAS.forEach(function (c) {
-      out.mapas[c.id] = membros.reduce(function (s, m) { return juntarMapas(s, m.c[c.id]); }, {});
+      out.mapas[c.id] = membros.reduce(function (s, m) { return juntarMapas(s, ateEla(m.c[c.id], limite)); }, {});
       out.itens[c.id] = out.enviou ? out.envio[c.id] : itensDe(out.mapas[c.id]);
       out.sit[c.id] = C.situacao(out.itens[c.id], c.id);
       out.vale[c.id] = out.sit[c.id].ok ? out.itens[c.id] : null;
@@ -165,11 +181,11 @@
   }
 
   // só os grupos que têm alguém: com 1, 2, 3, 4 ou 5, é a mesma conta
-  function grupos(alunos, p) {
+  function grupos(alunos, p, revelada) {
     var out = [];
     for (var g = 1; g <= C.REGRAS.grupos; g++) {
       var membros = alunos.filter(function (a) { return a.p === p && a.g === g; });
-      if (membros.length) out.push(juntarGrupo(g, membros));
+      if (membros.length) out.push(juntarGrupo(g, membros, revelada));
     }
     return out;
   }
@@ -210,14 +226,21 @@
       revelada: r,
       fim: prof && !r ? prof.fim : 0,
       ultima: ultima,
-      grupos: grupos(dados.alunos, p)
+      grupos: grupos(dados.alunos, p, r)
     };
   }
 
-  // as partidas de professor abertas agora, da mais nova para a mais antiga
+  // As partidas de professor abertas agora, da mais nova para a mais antiga:
+  // as que têm o professor ali e as que ele deixou com os alunos ainda jogando
+  // (quem chega atrasado entra na mesma).
   function abertas(dados, agora) {
-    return dados.profs.filter(function (x) { return presente(x, agora); })
+    return dados.profs.filter(function (x) { return presente(x, agora) || andando(x, dados, agora); })
       .sort(function (a, b) { return b.t - a.t; });
+  }
+  function andando(x, dados, agora) {
+    var alunos = dados.alunos.filter(function (a) { return a.p === x.p; });
+    return !x.r && !alunos.some(function (a) { return a.r; }) &&
+      alunos.some(function (a) { return agora - a.em < PROF_PRESENTE; });
   }
 
   // o dia no horário de Brasília, igual em todos os aparelhos
@@ -235,10 +258,11 @@
     return { atual: atual, proxima: comeco + (n + 1) };
   }
 
-  // a partida em que o aluno estava ainda vale? (ao recarregar a página)
-  function aindaVale(p, dados, agora) {
+  // a partida em que o aluno estava ainda vale? (ao recarregar a página; entrou
+  // = a hora em que ele entrou nela)
+  function aindaVale(p, dados, agora, entrou) {
     var e = estado(p, dados, agora);
-    if (ehLivre(p)) return agora - e.ultima < LIVRE_VALE;
+    if (ehLivre(p)) return agora - Math.max(e.ultima, entrou || 0) < LIVRE_VALE;
     return !!e.prof && agora - Math.max(e.prof.em, e.ultima) < PROF_VALE;
   }
 
