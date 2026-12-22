@@ -1,0 +1,13 @@
+# lixo do sistema e do OneDrive
+desktop.ini
+Thumbs.db
+.DS_Store
+*.tmp
+
+# páginas de teste geradas na hora de conferir alguma tela no navegador
+_*.html
+_*.js
+
+# configurações de desenvolvedor
+.vscode/
+.idea/

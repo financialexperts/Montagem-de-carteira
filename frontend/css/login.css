@@ -1,0 +1,78 @@
+/* ---------- A tela de entrar ---------- */
+/* A mesma em todos os sistemas da Financial Experts: este arquivo é uma
+   cópia idêntica em cada um (mudou aqui, copie para os outros). Vem depois
+   do styles.css.
+
+   De um lado fica a capa do sistema; do outro, o cartão de entrar. O que
+   muda de um sistema para o outro são só os textos da capa e as imagens de
+   frontend/img/login/: duas telas de verdade (no claro e no escuro) e uma
+   figura. */
+
+/* a mesma largura em todos os sistemas enquanto a tela de entrar está aberta */
+body:has(#view-auth:not([hidden])) .wrap{max-width:1120px}
+
+.auth{grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:32px;align-items:stretch;align-content:center;padding:28px 0 36px;min-height:calc(100vh - 190px)}
+
+/* ---- a capa ---- */
+/* as medidas de dentro são em cqw (a largura da capa), pra os celulares e a
+   figura crescerem junto com ela */
+.capa{container-type:inline-size;position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:560px;overflow:hidden;border-radius:28px;background:#DFF7EC;text-align:left}
+[data-theme="dark"] .capa{background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+.capa__texto{position:relative;z-index:3;padding:34px 36px 0}
+.auth .capa .capa__tag{display:inline-block;margin:0;padding:6px 12px;border-radius:999px;background:var(--surface);font-family:var(--ff-mono);font-size:11.5px;font-weight:600;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+.auth .capa .capa__texto h1{margin:14px 0 0;max-width:13ch;font-size:clamp(30px,6.2cqw,41px);line-height:1.06;text-wrap:balance}
+.auth .capa .capa__sub{margin:12px 0 0;max-width:min(34ch,58cqw);font-size:15.5px;line-height:1.5;color:var(--ink-soft)}
+
+/* os celulares saem por baixo da capa; a figura fica atrás deles */
+.capa__arte{position:relative;flex:1;min-height:290px;margin-top:26px}
+.capa__figura{position:absolute;z-index:0;right:4.5cqw;bottom:calc(100% - 17cqw);width:31cqw;height:auto}
+.capa__fone{position:absolute;padding:1.3cqw;border-radius:6.2cqw;background:#1C1640;box-shadow:0 1px 3px rgba(28,22,64,.25),0 22px 36px -12px rgba(28,22,64,.45)}
+[data-theme="dark"] .capa__fone{background:#050507;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 22px 36px -12px rgba(0,0,0,.8)}
+.capa__fone--1{z-index:2;left:6cqw;top:0;width:39cqw}
+.capa__fone--2{z-index:1;left:42cqw;top:11cqw;width:35cqw}
+.capa__tela{position:relative;overflow:hidden;padding-top:4.4cqw;border-radius:5cqw;background:var(--bg)}
+.capa__tela::before{content:"";position:absolute;top:1.3cqw;left:50%;width:9cqw;height:2cqw;margin-left:-4.5cqw;border-radius:2cqw;background:#1C1640}
+[data-theme="dark"] .capa__tela::before{background:#050507}
+.capa__tela img{display:block;width:100%;height:auto}
+/* só a imagem do tema atual é baixada (a outra é loading="lazy" e fica sem
+   aparecer) */
+[data-theme="dark"] .capa__claro,[data-theme="light"] .capa__escuro,html:not([data-theme]) .capa__escuro{display:none}
+
+/* ---- o cartão ---- */
+.auth .auth__card{align-self:center;width:100%;padding-bottom:0}
+/* Entrar / Criar conta: um seletor só, sem o verde dos botões (o verde fica
+   para o botão que entra de verdade) */
+.auth__card :is(.tabs,.authtabs){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:18px 22px 0;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.auth__card :is(.tab,.authtab){min-height:42px;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:none;box-shadow:none;font-family:var(--ff-display);font-weight:600;font-size:14.5px;line-height:1.2;text-align:center;color:var(--ink-soft)}
+/* o brilho de vidro é dos botões; aqui ele pareceria uma aba selecionada */
+.auth__card :is(.tab,.authtab)::before{display:none}
+.auth__card :is(.tab,.authtab):hover{border-color:transparent;color:var(--ink)}
+.auth__card :is(.tab,.authtab)[aria-selected="true"]{border-color:var(--line-strong);background:var(--surface);box-shadow:var(--shadow-sm);color:var(--ink);transform:none}
+.auth .auth__nota{margin:0;padding:13px 22px 15px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.45;text-align:center;color:var(--muted)}
+@media (pointer:coarse){.auth__card .linklike{margin-top:4px;padding:10px 8px}}
+
+/* ---- tablet e celular: a capa em cima, menor, e o cartão embaixo ---- */
+@media (max-width:900px){
+  .auth{grid-template-columns:minmax(0,1fr);gap:18px;padding:20px 0 32px;min-height:0}
+  .capa{min-height:300px}
+  .capa__texto{width:54%;padding:30px 0 30px 30px}
+  .capa__arte{position:absolute;inset:0;margin:0}
+  .capa__fone--1{left:auto;right:17cqw;top:34px;width:27cqw;border-radius:4.4cqw}
+  .capa__fone--1 .capa__tela{border-radius:3.4cqw}
+  .capa__fone--2{display:none}
+  .capa__figura{right:2cqw;bottom:auto;top:52px;width:24cqw}
+  .auth .auth__card{max-width:480px;margin:0 auto}
+}
+@media (max-width:560px){
+  .auth{gap:14px;padding:12px 0 28px}
+  .capa{min-height:0;border-radius:22px}
+  .capa__texto{width:64%;padding:18px 0 20px 18px}
+  .auth .capa .capa__tag{padding:5px 10px;font-size:10.5px;letter-spacing:.05em}
+  .auth .capa .capa__texto h1{margin-top:10px;max-width:none;font-size:clamp(21px,6.9cqw,27px)}
+  .auth .capa .capa__sub{max-width:none;margin-top:8px;font-size:13.5px;line-height:1.45}
+  .capa__fone--1{right:-9cqw;top:31cqw;width:41cqw;padding:1.5cqw;border-radius:7cqw}
+  .capa__fone--1 .capa__tela{padding-top:5.4cqw;border-radius:5.6cqw}
+  .capa__fone--1 .capa__tela::before{top:1.6cqw;width:11cqw;height:2.4cqw;margin-left:-5.5cqw}
+  .capa__figura{right:3cqw;top:4.5cqw;width:30cqw}
+  .auth__card :is(.tabs,.authtabs){margin:16px 16px 0}
+}
