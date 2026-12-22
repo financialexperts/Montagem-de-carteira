@@ -295,14 +295,12 @@
     PROF: PROF,
     abrir: abrir,
     agora: agora,
-    puxar: puxar,
     gravar: gravar,
     // todas as linhas de um jogo (a dos alunos ou a dos professores)
     linhas: function (game) {
       return Object.keys(linhas).filter(function (k) { return linhas[k].game === game; })
         .map(function (k) { return linhas[k]; });
     },
-    minha: function (game) { return linhas[game + "|" + user.id] || null; },
     versao: function () { return versao; },
     situacao: function () { return situacao; },
     aoVivo: function () { return aoVivo; },

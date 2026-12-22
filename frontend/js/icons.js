@@ -34,11 +34,9 @@
     fechar: '<path d="M7 7l10 10M17 7 7 17"/>',
     dividir: '<path d="M4.5 12h15"/><path class="ico-pips" d="M12 6.8h.01M12 17.2h.01"/>',
     vai: '<path class="ico-vai" d="M9.5 5.5 16 12l-6.5 6.5"/>',
-    volta: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
     conferir: '<circle cx="12" cy="12" r="9"/><path class="ico-line" pathLength="1" d="M7.8 12.4l2.9 2.9 5.5-6"/>',
     relogio: '<circle cx="12" cy="12" r="9"/><path class="ico-hands" d="M12 7v5l3 2"/>',
     alerta: '<path d="M12 3.5 21.5 20h-19z"/><path class="ico-mark" d="M12 9.8v4.6M12 17.1h.01"/>',
-    expandir: '<path d="M14.5 4H20v5.5M9.5 20H4v-5.5M20 4l-6.5 6.5M4 20l6.5-6.5"/>',
     som: '<path d="M4 9.6v4.8h3.2l4.8 4v-12.8l-4.8 4z"/><path class="ico-mark" d="M15.3 9.2a4 4 0 0 1 0 5.6M17.9 6.8a7.4 7.4 0 0 1 0 10.4"/>',
     mudo: '<path d="M4 9.6v4.8h3.2l4.8 4v-12.8l-4.8 4z"/><path d="M16 9.8l4.4 4.4M20.4 9.8 16 14.2"/>',
     lampada: '<path d="M9.3 17.6h5.4M10.2 20.6h3.6"/><path d="M12 3.4a5.9 5.9 0 0 0-3.5 10.6c.6.5 1 1.1 1 1.9v.2h5v-.2c0-.8.4-1.4 1-1.9A5.9 5.9 0 0 0 12 3.4z"/>' +

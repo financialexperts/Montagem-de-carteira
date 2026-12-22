@@ -81,7 +81,7 @@ A conta é feita em números inteiros, sem resto de vírgula. Assim, empate no r
 
 ### A revelação
 
-Dura uns 35 segundos. Depois da contagem, os ativos abrem **do que menos mexeu para o que mais mexeu**: primeiro aparece o nome e quem tem, depois a rentabilidade, e a corrida das carteiras anda. O ativo que decide a partida fica sempre por último.
+Dura de 30 a 45 segundos, conforme quantos ativos os grupos escolheram. Depois da contagem, os ativos abrem **do que menos mexeu para o que mais mexeu**: primeiro aparece o nome e quem tem, depois a rentabilidade, e a corrida das carteiras anda. O ativo que decide a partida fica sempre por último.
 
 Todos os aparelhos acertam o relógio pelo do servidor, então a sala inteira vê a mesma cena. Quem recarrega a página volta para o ponto certo. Com o professor, o som sai só do computador dele, e só ele pode pular a revelação (vale para todos).
 

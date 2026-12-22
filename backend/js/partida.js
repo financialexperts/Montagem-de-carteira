@@ -282,7 +282,6 @@
     juntarMapas: juntarMapas,
     envioMaisNovo: envioMaisNovo,
     itensDe: itensDe,
-    juntarGrupo: juntarGrupo,
     grupos: grupos,
     ranking: ranking,
     idDoProf: idDoProf,

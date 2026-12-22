@@ -17,8 +17,8 @@
   --neg-soft:#FBE9E7;
   --campo:color-mix(in srgb,var(--muted) 85%,var(--line-strong));
   --gold:#F2C14E;--gold-ink:#3B2B00;
-  --silver:#CDD3DC;--silver-ink:#262B33;
-  --bronze:#DA9A64;--bronze-ink:#381C06;
+  --silver:#CDD3DC;
+  --bronze:#DA9A64;
   /* o papel das cartas, claro nos dois temas */
   --papel:#FCFCFF;
   --papel-ink:#272259;
@@ -325,9 +325,9 @@ fieldset.grupos{min-width:0;margin-left:0;margin-right:0;padding:0;border:0}
 .podio[data-n="3"]:not(.podio--lado) .podio__lugar:nth-child(1){grid-column:2;grid-row:1}
 .podio[data-n="3"]:not(.podio--lado) .podio__lugar:nth-child(2){grid-column:1;grid-row:1}
 .podio[data-n="3"]:not(.podio--lado) .podio__lugar:nth-child(3){grid-column:3;grid-row:1}
-.podio__lugar{--m:var(--bronze);--mi:var(--bronze-ink);--alt:66px;display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
-.podio__lugar--1{--m:var(--gold);--mi:var(--gold-ink);--alt:132px}
-.podio__lugar--2{--m:var(--silver);--mi:var(--silver-ink);--alt:96px}
+.podio__lugar{--m:var(--bronze);--alt:66px;display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+.podio__lugar--1{--m:var(--gold);--alt:132px}
+.podio__lugar--2{--m:var(--silver);--alt:96px}
 .podio__selo{position:relative;display:grid;justify-items:center}
 .podio__selo .ico--coroa{width:30px;height:30px;margin-bottom:2px;fill:var(--gold);color:color-mix(in srgb,var(--gold) 62%,#3B2B00);stroke-width:1.5}
 .podio__lugar .selo--xl{width:62px;height:62px;font-size:29px;box-shadow:0 0 0 4px var(--surface),0 0 0 6px var(--gl)}
@@ -429,7 +429,9 @@ body[data-tela="telao"] .wrap{max-width:1560px}
 .telao__tempos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .telao__grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:18px}
 .telao__grupos:empty{display:none}
-.tgrupo{position:relative;padding:18px 18px 16px;border-color:var(--gl);animation:fade-up .5s var(--spring)}
+/* as 3 partes (nome, carteiras, alunos) ficam na mesma altura em todos os
+   cartões da linha, mesmo com a frase de um grupo em duas linhas */
+.tgrupo{position:relative;display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;align-content:start;padding:18px 18px 16px;border-color:var(--gl);animation:fade-up .5s var(--spring)}
 .telao__grupos[data-n="1"] .tgrupo{width:100%;max-width:760px;margin:0 auto}
 .tgrupo.is-enviou{border-color:var(--g);background:var(--gs)}
 .tgrupo__topo{display:flex;align-items:center;gap:13px}
@@ -444,15 +446,21 @@ body[data-tela="telao"] .wrap{max-width:1560px}
 .tgrupo .cart__cartas{gap:3px;padding:0 9px}
 .tgrupo .carta{border-radius:6px 6px 0 0}
 .tgrupo .carta--verso{border-width:2px 2px 0}
-.tgrupo .cart__frente{min-height:58px;padding:14px 8px 9px 11px;border-radius:9px 9px 15px 15px}
+.tgrupo .cart__frente{container-type:inline-size;min-height:58px;padding:14px 8px 9px 11px;border-radius:9px 9px 15px 15px}
 .tgrupo .cart__costura{left:9px;right:9px;top:6px;height:2.5px}
 .tgrupo .cart__nome{font-size:14.5px}
 .tgrupo .cart__info{font-size:12.5px}
-.tgrupo .cart__fecho{top:auto;bottom:7px;min-width:0;height:24px;margin:0;padding:0 7px 0 9px;gap:3px;font-size:13px}
+.tgrupo .cart__fecho{top:auto;bottom:6px;min-width:0;height:22px;margin:0;padding:0 7px 0 9px;gap:3px;font-size:13px}
 .tgrupo .cart__fecho .ico{width:14px;height:14px}
 .tgrupo .cart.is-ok .cart__fecho::before{width:10px;height:10px}
+/* na carteira estreita (5 grupos no projetor), o "✓ 100%" cobria o "5 de 5":
+   completa, ela fica só com o ✓ */
+@container (max-width:100px){
+  .tgrupo .cart.is-ok:not(.is-fechada) .cart__fecho b{display:none}
+  .tgrupo .cart.is-ok .cart__fecho::before{width:14px;height:14px}
+}
 /* com o grupo cheio, os nomes descem pra linha de baixo */
-.tgrupo__quem{display:flex;flex-wrap:wrap;align-items:center;gap:7px 9px;margin-top:14px;font-size:13.5px;line-height:1.35;color:var(--ink-soft)}
+.tgrupo__quem{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:7px 9px;margin-top:14px;font-size:13.5px;line-height:1.35;color:var(--ink-soft)}
 .tgrupo__quem > span:last-child{flex:1 1 9.5em;display:-webkit-box;min-width:0;overflow:hidden;overflow-wrap:anywhere;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 /* o carimbo de quem enviou */
 .carimbo{position:absolute;right:14px;top:20px;display:none;padding:4px 11px;border:2.5px solid var(--accent-ink);border-radius:9px;background:var(--surface);font-family:var(--ff-display);font-size:15px;font-weight:700;letter-spacing:.04em;line-height:1.2;text-transform:uppercase;color:var(--pos-ink);transform:rotate(-7deg)}
@@ -545,10 +553,20 @@ body[data-tela="jogo"] .toast,body[data-tela="telao"] .toast{bottom:calc(104px +
 @media (max-width:1500px){
   .telao__grupos:is([data-n="4"],[data-n="5"]) .carimbo{top:70px}
 }
-/* 5 grupos lado a lado, no projetor de 1280 também */
-@media (min-width:1200px){
+/* 5 grupos lado a lado, no projetor pequeno também */
+@media (min-width:960px){
   .telao__grupos[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
   .telao__grupos[data-n="5"] .tgrupo{padding:16px 15px}
+}
+@media (min-width:960px) and (max-width:1439px){
+  .telao__grupos[data-n="5"]{gap:10px}
+  .telao__grupos[data-n="5"] .tgrupo{padding:16px 11px 15px}
+  .telao__grupos[data-n="5"] .tgrupo__carts{gap:8px}
+}
+/* projetor antigo (1024×768): tudo um pouco menor, pra nenhum grupo cair pra
+   segunda linha e ficar atrás da barra de baixo */
+@media (min-width:960px) and (max-width:1199px){
+  .telao:not(.is-vazio){zoom:.8}
 }
 /* uma carteira por vez, e a própria carteira é a aba */
 @media (max-width:959px){

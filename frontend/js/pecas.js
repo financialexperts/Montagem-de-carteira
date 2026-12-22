@@ -57,7 +57,7 @@
   // onde o grupo está, em palavras
   function situacaoDoGrupo(g) {
     if (g.enviou) return "Enviou";
-    if (g.completo) return "Tudo pronto, falta enviar";
+    if (g.completo) return "Pronto, falta enviar";
     if (!g.comecou) return "Combinando a estratégia";
     var n = C.CARTEIRAS.reduce(function (s, c) { return s + g.sit[c.id].ativos; }, 0);
     var total = C.CARTEIRAS.reduce(function (s, c) { return s + c.ativos; }, 0);
@@ -237,7 +237,6 @@
     nomes: nomes,
     progresso: progresso,
     situacaoDoGrupo: situacaoDoGrupo,
-    rivais: rivais,
     cart: cart,
     emTexto: emTexto,
     confirmarRevelar: confirmarRevelar,

@@ -39,7 +39,6 @@
   --ff-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
   --icon-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5l3.2 3.2L13 4.5'/%3E%3C/svg%3E");
   --icon-warning:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M8 1.6 15 14H1L8 1.6z'/%3E%3Cpath stroke='%23000' stroke-width='1.6' stroke-linecap='round' d='M8 6.4v3.4'/%3E%3Ccircle cx='8' cy='12.1' r='.9' fill='%23000'/%3E%3C/svg%3E");
-  --icon-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' d='M4.5 4.5l7 7M11.5 4.5l-7 7'/%3E%3C/svg%3E");
   --icon-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M6 3.5 10.5 8 6 12.5'/%3E%3C/svg%3E");
   /* o selo verde de etapa concluída (desenho já na cor final) */
   --badge-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23151238' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3L12.5 5'/%3E%3C/svg%3E");
@@ -103,8 +102,6 @@ p{margin:0;text-wrap:pretty}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-/* um valor ("R$ 174.012", "5 ativos") nunca quebra no meio */
-.nw{white-space:nowrap}
 
 /* a largura da página (o --wrap muda ela numa página só) */
 .wrap{max-width:var(--wrap,1080px);margin:0 auto;padding:0 20px}
@@ -244,23 +241,12 @@ button{font:inherit;color:inherit}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .card__kicker{font-family:var(--ff-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
-/* o título de cada seção, com o quadrinho do ícone do lado */
-.head{display:flex;align-items:flex-start;gap:14px}
-.head > div{min-width:0}
 
 /* ---------- Quadrinhos de ícone ---------- */
-/* --t é a cor do desenho e --ts a do fundo; cada tom troca as duas */
+/* --t é a cor do desenho e --ts a do fundo */
 .itile{--t:var(--ink-soft);--ts:var(--surface-2);position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ts);color:var(--t);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t) 16%,transparent)}
 .itile .ico{width:52%;height:52%}
-.itile--xs{width:26px;height:26px;border-radius:8px}
-.itile--xs .ico{width:62%;height:62%}
 .itile--sm{width:36px;height:36px;border-radius:11px}
-.itile--lg{width:48px;height:48px;border-radius:14px}
-.itile--green{--t:var(--accent-ink);--ts:var(--accent-soft)}
-.itile--violet{--t:var(--violet);--ts:var(--violet-soft)}
-.itile--blue{--t:var(--blue);--ts:var(--blue-soft)}
-.itile--pink{--t:var(--pink);--ts:var(--pink-soft)}
-.itile--amber{--t:var(--amber);--ts:var(--amber-soft)}
 
 /* ---------- Ícones animados ---------- */
 /* O ui.js põe .is-poked num .fx quando o mouse entra, quando é tocado ou
@@ -272,14 +258,11 @@ button{font:inherit;color:inherit}
 .ico .ico-pips{stroke-width:2.6}
 .ico .ico-thin{stroke-width:1.4}
 
-@keyframes ico-hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-4px)}60%{transform:translateY(0)}80%{transform:translateY(-1.5px)}}
 @keyframes ico-spin{to{transform:rotate(360deg)}}
 @keyframes ico-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes ico-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.3}}
 @keyframes ico-shake{0%,100%{transform:none}20%{transform:translateX(-2px) rotate(-10deg)}40%{transform:translateX(2px) rotate(10deg)}60%{transform:translateX(-1px) rotate(-5deg)}80%{transform:translateX(1px)}}
-@keyframes ico-drop{0%{transform:none;opacity:1}55%{transform:translateY(4px);opacity:0}56%{transform:translateY(-4px);opacity:0}100%{transform:none;opacity:1}}
 @keyframes ico-lift{0%,100%{transform:none}40%{transform:translateY(-3.5px) rotate(-6deg)}}
-@keyframes ico-flip{0%,100%{transform:none}50%{transform:scaleX(-1)}}
 @keyframes ico-tilt{0%,100%{transform:none}30%{transform:rotate(-9deg)}65%{transform:rotate(6deg)}}
 @keyframes ico-slide-r{50%{transform:translateX(6px)}}
 @keyframes tile-bump{0%,100%{transform:none}40%{transform:scale(1.1)}}
@@ -338,8 +321,6 @@ footer{margin-top:46px;border-top:1px solid var(--line);padding:22px 0 40px;font
   .actions{flex-direction:column-reverse}
   .btn{padding:13px 14px}
 
-  .head{gap:12px}
-  .head .itile--lg{width:42px;height:42px;border-radius:12px}
 }
 
 @media (max-width:560px){
