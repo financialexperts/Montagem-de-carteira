@@ -134,7 +134,7 @@
 .is-final[data-cena="aberto"] .trilho__pista::before{transition-duration:1.7s}
 
 /* ---------- Em pé (celular e tablet): a ficha em cima, a corrida embaixo ---------- */
-@media (max-width:899px),(orientation:portrait){
+@media (orientation:portrait),(max-width:599px){
   .palco{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"topo" "centro" "corrida";gap:0;padding:0 16px calc(12px + env(safe-area-inset-bottom,0px))}
   .palco__topo{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0 6px}
   .palco__pontos{grid-column:1 / -1;grid-row:2;justify-content:space-between;gap:4px}
@@ -154,17 +154,29 @@
   .raia__selo .selo{width:clamp(30px,calc(var(--h) * .56),46px);height:clamp(30px,calc(var(--h) * .56),46px);font-size:clamp(16px,calc(var(--h) * .28),23px)}
   .raia__selo .ico--coroa{width:20px;height:20px;margin-left:-10px;bottom:calc(100% - 6px)}
   .trilho{grid-template-columns:auto minmax(0,1fr) 5.4em;gap:8px;font-size:13.5px;line-height:1.15}
-  .trilho[data-c]{padding-top:0;padding-bottom:0}
+  .trilho[data-c="c1"]{padding-bottom:max(0px,calc(var(--h) * .12 - 5px))}
+  .trilho[data-c="c2"]{padding-top:max(0px,calc(var(--h) * .12 - 5px))}
   .trilho__n{min-width:.65em}
   .trilho__n span{display:none}
   .trilho__pista{height:clamp(9px,calc(var(--h) * .17),16px)}
   .trilho__pista::before{top:-3px;bottom:-3px}
 }
+/* janela pequena, deitada */
+@media (min-width:600px) and (max-width:1099px) and (orientation:landscape){
+  .palco{gap:0 30px;padding-left:24px;padding-right:24px}
+  .raia{column-gap:14px;padding-left:12px;padding-right:14px}
+  .trilho{gap:10px}
+  .trilho__n{min-width:.65em}
+  .trilho__n span{display:none}
+}
 /* celular deitado */
 @media (max-height:480px) and (orientation:landscape){
   .palco{gap:0 24px;padding:0 20px 10px}
-  .palco__topo{padding:6px 0 2px}
-  .palco__centro{--w:min(32vw,300px);gap:6px;padding-bottom:0}
+  .palco__topo{padding:8px 0 4px}
+  .palco__botoes .som,.palco__pular{min-height:36px!important;height:36px}
+  .palco__centro{--w:min(34vw,300px);gap:6px;padding-bottom:0}
+  .palco__donos{min-height:32px;gap:6px}
+  .dono{padding:3px 10px 3px 4px}
   .palco__final{font-size:15px}
   .corrida{padding-bottom:0}
   .corrida__titulo{display:none}

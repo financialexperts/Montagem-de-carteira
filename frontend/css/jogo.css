@@ -530,6 +530,11 @@ body[data-tela="jogo"] .toast,body[data-tela="telao"] .toast{bottom:calc(104px +
   .fita .carta .ico{width:16px;height:16px}
   .fita .cart__frente{min-height:66px;padding-top:17px;padding-bottom:9px}
 }
+/* 5 grupos lado a lado, no projetor de 1280 também */
+@media (min-width:1200px){
+  .telao__grupos[data-n="5"]{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  .telao__grupos[data-n="5"] .tgrupo{padding:16px 15px}
+}
 /* uma carteira por vez, e a própria carteira é a aba */
 @media (max-width:959px){
   /* no jogo, a barra do topo rola junto: a tela é das carteiras */
@@ -661,6 +666,13 @@ body[data-tela="jogo"] .toast,body[data-tela="telao"] .toast{bottom:calc(104px +
   .telao__entrar,.telao.is-vazio .telao__entrar{flex-direction:column;align-items:flex-start;gap:16px;padding:18px}
   .telao__qr,.telao.is-vazio .telao__qr{width:150px;height:150px}
   .telao__acoes .btn{flex:1 1 100%}
+}
+/* celular deitado: as carteiras rolam junto com a lista (não sobra altura para
+   elas ficarem presas no alto) */
+@media (max-height:480px) and (max-width:959px){
+  .fita{position:relative;top:auto}
+  .barra{min-height:56px;padding-top:7px;padding-bottom:7px}
+  .barra .btn{padding-top:10px;padding-bottom:10px}
 }
 @media (max-width:560px){
   .dialog__in{padding:20px 18px}
