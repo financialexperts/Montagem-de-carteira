@@ -34,6 +34,7 @@
 
   // rent = a rentabilidade, em %. Para trocar um número, é só aqui: a conta, a
   // revelação e o ranking se ajustam sozinhos.
+  // curto = o nome que cabe na carta, quando o inteiro não cabe
   var ATIVOS = [
     { id: "bitcoin", nome: "Bitcoin", sub: "Criptomoeda", cat: "cripto", rent: 473.80 },
     { id: "hash11", nome: "HASH11", sub: "ETF de criptomoedas", cat: "cripto", rent: 4.77 },
@@ -41,11 +42,11 @@
     { id: "hglg11", nome: "HGLG11", sub: "Fundo imobiliário", cat: "imoveis", rent: -4.35 },
     { id: "bova11", nome: "BOVA11", sub: "ETF de ações", cat: "acoes", rent: -7.16 },
     { id: "ibx50", nome: "IBX50", sub: "Índice de ações", cat: "acoes", rent: 3.52 },
-    { id: "fundo-acoes", nome: "Fundo de ações", sub: "Fundo de investimento", cat: "acoes", rent: -1.50 },
-    { id: "fundo-cambial", nome: "Fundo cambial", sub: "Fundo de moedas", cat: "moedas", rent: 5.00 },
+    { id: "fundo-acoes", nome: "Fundo de ações", curto: "Ações", sub: "Fundo de investimento", cat: "acoes", rent: -1.50 },
+    { id: "fundo-cambial", nome: "Fundo cambial", curto: "Cambial", sub: "Fundo de moedas", cat: "moedas", rent: 5.00 },
     { id: "dolar", nome: "Dólar", sub: "Moeda dos EUA", cat: "moedas", rent: 4.34 },
-    { id: "selic", nome: "Tesouro Selic", sub: "Título público", cat: "fixa", rent: 4.08 },
-    { id: "fundo-rf", nome: "Fundo de renda fixa", sub: "Fundo de investimento", cat: "fixa", rent: 5.00 }
+    { id: "selic", nome: "Tesouro Selic", curto: "Selic", sub: "Título público", cat: "fixa", rent: 4.08 },
+    { id: "fundo-rf", nome: "Fundo de renda fixa", curto: "Renda fixa", sub: "Fundo de investimento", cat: "fixa", rent: 5.00 }
   ];
 
   // o ativo que serve de comparação no resultado ("e se tudo estivesse nele?")

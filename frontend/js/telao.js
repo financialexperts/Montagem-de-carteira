@@ -33,7 +33,7 @@
       '<div class="telao__topo">' +
         '<section class="telao__entrar card"><img class="telao__qr" src="frontend/img/qr-entrada.svg" width="232" height="232" alt="QR code para entrar no jogo">' +
           '<div class="telao__como"><p class="card__kicker intro__tag">' + I.svg("pessoas") + '<span>Para entrar</span></p>' +
-          '<h1 id="telao-title" tabindex="-1"></h1><p class="telao__end"><span>' + ENDERECO.replace("/", "/<wbr>") + "</span></p>" +
+          '<h1 id="telao-title" tabindex="-1"></h1><p class="telao__end"><span>' + ENDERECO.replace("/", "/<wbr><span>") + "</span></span></p>" +
           '<button class="btn btn--ghost btn--sm glass" type="button" data-telao="copiar">' + I.svg("copiar") + "<span>Copiar o endereço</span></button></div></section>" +
         '<section class="telao__tempo card" aria-label="Tempo da partida"><p class="telao__rotulo">Tempo para montar</p><div class="telao__relogio"></div><div class="telao__tempos"></div></section>' +
       "</div>" +

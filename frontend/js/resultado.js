@@ -117,7 +117,10 @@
 
   function doGrupo(n) { return op.e.grupos.filter(function (g) { return g.g === n; })[0]; }
 
+  var cartao = null;        // a carteira desenhada embaixo da abertura (no computador)
+
   function htmlAbre() {
+    cartao = null;
     var rank = P.ranking(disputam());
     var meu = op.meu ? rank.filter(function (x) { return x.g === op.meu; })[0] : null;
     var g = op.meu || 0;
@@ -146,7 +149,10 @@
       var membros = doGrupo(x.g).membros;
       corpo = (rank.length > 1 ? '<p class="abre__txt">A ' + nome(x.melhor) + (meu ? " de vocês" : "") + " rendeu <strong>" + pct(x.pontos) + "</strong>.</p>" : "") +
         htmlDinheiro(x.pontos) + '<p class="abre__origem">' + origem(doGrupo(x.g).vale[x.melhor]) + "</p>" +
-        (meu ? "" : '<p class="abre__quem">' + Pecas.pessoas(membros, 6) + "<span>" + esc(F.lista(membros.map(function (m) { return F.primeiro(m.nome); }))) + "</span></p>");
+        (meu ? "" : '<p class="abre__quem">' + Pecas.pessoas(membros, 6) + "<span>" + esc(F.lista(membros.map(function (m) { return F.primeiro(m.nome); }))) + "</span></p>") +
+        '<div class="abre__cart" aria-hidden="true"></div>';
+      cartao = { g: x.g, id: x.melhor, itens: doGrupo(x.g).vale[x.melhor], info: "Rendeu " + pct(x.pontos),
+        fecho: rank.length > 1 ? "<b>" + ordinal(x.pos) + "</b>" : I.svg("trofeu") };
     }
     return '<section class="abre card' + (venceu ? " is-venceu" : "") + '" data-g="' + g + '"><p class="card__kicker intro__tag">' + I.svg("trofeu") + kicker +
       '</p><h1 tabindex="-1">' + titulo + "</h1>" + corpo + "</section>";
@@ -205,6 +211,10 @@
       : htmlBotoes()) +
       '<section class="lembrar card"><h2 class="invcard__title">' + I.svg("lampada") + "O que lembrar dessa aula</h2><ol>" +
         C.LEMBRAR.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol></section>";
+    if (!cartao) return;
+    var x = Pecas.cart(cartao.id);
+    lugar.querySelector(".abre__cart").appendChild(x.el);
+    x.mostrar(cartao);
   }
 
   // novo: { e: o estado da partida, meu: o número do grupo (ou 0), telao }

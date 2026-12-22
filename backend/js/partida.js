@@ -86,7 +86,8 @@
   }
 
   // a linha do professor: a partida que ele abriu (p), quando mexeu pela
-  // última vez (m), o fim do tempo (fim), a revelação (r) e se ele saiu (x)
+  // última vez (m), o fim do tempo (fim), a revelação (r), se ele pulou para o
+  // resultado (s) e se ele saiu (x)
   function lerProf(row) {
     var k = row && row.picks;
     if (!k || typeof k !== "object" || typeof k.p !== "string" || !k.p) return null;
@@ -98,6 +99,7 @@
       m: numero(k.m),
       fim: numero(k.fim),
       r: numero(k.r),
+      s: !!k.s,
       x: !!k.x,
       em: Date.parse(row.updated_at) || 0
     };
@@ -224,6 +226,7 @@
       prof: prof,
       comProfessor: presente(prof, agora),
       revelada: r,
+      pulada: !!(r && prof && prof.s),
       fim: prof && !r ? prof.fim : 0,
       ultima: ultima,
       grupos: grupos(dados.alunos, p, r)

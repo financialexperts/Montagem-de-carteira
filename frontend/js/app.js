@@ -50,7 +50,7 @@
       var d = disputa(e);
       if (!d.length) return "resultado";
       if (revendo) return "palco";
-      return !vistas[chaveDe(e)] && R.agora() - e.revelada < Palco.dura(d) ? "palco" : "resultado";
+      return !vistas[chaveDe(e)] && !e.pulada && R.agora() - e.revelada < Palco.dura(d) ? "palco" : "resultado";
     }
     if (Prof.ativo()) return "telao";
     if (trocando || !J.eu()) return "entrada";
@@ -59,6 +59,7 @@
   }
 
   function trocarDeTela(tela) {
+    if (atual === "palco" && tela === "resultado") festejar = true;
     atual = tela;
     TELAS.forEach(function (t) { el("tela-" + t).hidden = t !== tela; });
     // o css usa isto (a barra do topo, o rodapé e a largura mudam no jogo)
@@ -92,10 +93,11 @@
         disputa: disputa(e),
         inicio: revendo || e.revelada,
         comSom: comSom(e),
+        pular: podePular(e),
+        aoPular: function () { if (Prof.ativo() && !revendo) Prof.pular(); },
         aoFim: function () {
           vistas[chaveDe(e)] = true;
           revendo = 0;
-          festejar = true;
           atualizar();
         }
       });
@@ -115,6 +117,11 @@
   // celulares tocando juntos viram barulho (eles vibram). Sem professor, ou
   // revendo depois, cada aparelho toca o seu.
   function comSom(e) { return Prof.ativo() || !!revendo || !e.comProfessor; }
+
+  // Na revelação ao vivo, só o professor pula (e pula para a turma inteira): um
+  // aluno que pulasse via o resultado antes e contava para a sala. Revendo
+  // depois, ou com um grupo só e sem professor, cada um pula se quiser.
+  function podePular(e) { return Prof.ativo() || !!revendo || (!e.comProfessor && e.grupos.length === 1); }
 
   // fica no banco, na linha do aluno: é o que aparece na coluna scores do
   // painel do Supabase

@@ -32,8 +32,8 @@
       '<ol class="corrida__pista" style="--n:' + disputa.length + '">' + disputa.map(function (x, i) {
         return '<li class="raia" data-g="' + x.g + '" style="--i:' + i + '"><span class="raia__selo">' + I.svg("coroa") + Pecas.selo(x.g) + "</span>" +
           C.CARTEIRAS.map(function (c) {
-            return '<div class="trilho" data-c="' + c.id + '"><span class="trilho__n">' + c.nome.replace(/^Carteira /, "<span>Carteira </span>") + '</span><span class="trilho__pista"><i></i></span>' +
-              '<b class="trilho__v">' + (x[c.id] ? F.rent(0) : "incompleta") + '</b><em class="trilho__mais"></em></div>';
+            return '<div class="trilho" data-c="' + c.id + '"><span class="trilho__n">' + c.nome.replace(/^Carteira /, "<span>Carteira </span>") + '</span><span class="trilho__pista"><i></i><em class="trilho__mais"></em></span>' +
+              '<b class="trilho__v">' + (x[c.id] ? F.rent(0) : "incompleta") + "</b></div>";
           }).join("") + "</li>";
       }).join("") + "</ol>";
   }
@@ -88,6 +88,7 @@
         var tam = Math.abs(v) / faixa * 100;
         var barra = trilho.querySelector("i");
         trilho.style.setProperty("--zero", zero);
+        trilho.style.setProperty("--ponta", v < 0 ? zero : zero + tam);
         barra.style.left = (v < 0 ? zero - tam : zero) + "%";
         barra.style.width = tam + "%";
         barra.classList.toggle("is-neg", v < 0);
@@ -113,10 +114,12 @@
     var a = C.ativo(c.ativo);
     var cat = C.categoria(a.cat);
     var sobe = a.rent >= 0;
+    // "Criptomoeda" embaixo de "Criptomoedas" não diz nada de novo
+    var sub = cat.nome.indexOf(a.sub) === 0 ? "" : '<p class="ficha__sub">' + a.sub + "</p>";
     var box = q(".palco__ficha");
     box.innerHTML = '<div class="ficha" data-id="' + a.id + '"><div class="ficha__in">' +
       '<div class="ficha__lado ficha__frente"><span class="ficha__icone">' + I.svg(cat.icone) + '</span><p class="ficha__cat">' + cat.nome +
-        '</p><p class="ficha__nome">' + a.nome + '</p><p class="ficha__sub">' + a.sub + "</p></div>" +
+        '</p><p class="ficha__nome">' + a.nome + "</p>" + sub + "</div>" +
       '<div class="ficha__lado ficha__verso ' + (sobe ? "is-alta" : "is-baixa") + '" aria-hidden="true"><p class="ficha__nome">' + a.nome +
         '</p><p class="ficha__rent">' + F.rent(0) + '</p><p class="ficha__frase">' + F.moneyInt(EXEMPLO) + " viraram <strong>" + F.moneyInt(EXEMPLO * (1 + a.rent / 100)) + "</strong></p></div>" +
       "</div></div>";
@@ -142,7 +145,7 @@
     lugar.innerHTML = '<div class="palco" data-cena="contagem" tabindex="-1">' +
       '<div class="palco__topo"><p class="palco__passo"></p><ol class="palco__pontos" aria-hidden="true">' +
         new Array(show.roteiro.total + 1).join("<li></li>") + "</ol>" +
-        '<div class="palco__botoes">' + (show.comSom ? Pecas.som() : "") + '<button class="btn btn--sm palco__pular" type="button" data-palco="pular">Pular</button></div></div>' +
+        '<div class="palco__botoes">' + (show.comSom ? Pecas.som() : "") + (show.pular ? '<button class="btn btn--sm palco__pular" type="button" data-palco="pular">Pular</button>' : "") + "</div></div>" +
       '<div class="contagem"><p class="contagem__txt">Os mercados vão abrir em</p><p class="contagem__n"></p>' +
         '<div class="contagem__grupos">' + show.disputa.map(function (x) { return Pecas.selo(x.g, "selo--lg"); }).join(show.disputa.length > 1 ? '<span class="contagem__x">×</span>' : "") + "</div></div>" +
       '<div class="palco__centro"><p class="palco__final">E, por último…</p><div class="palco__ficha"></div><div class="palco__donos"></div></div>' +
@@ -229,15 +232,16 @@
     if (fn) fn();
   }
 
-  // op: { disputa: [{ g, c1, c2 }], inicio: a hora em que começou, comSom,
-  // aoFim }. Pode ser chamado de novo a cada novidade: só recomeça se for
-  // outra revelação, e refaz a corrida se a carteira de alguém chegou atrasada.
+  // op: { disputa: [{ g, c1, c2 }], inicio: a hora em que começou, comSom, pular
+  // (tem o botão Pular), aoPular, aoFim }. Pode ser chamado de novo a cada
+  // novidade: só recomeça se for outra revelação, e refaz a corrida se a
+  // carteira de alguém chegou atrasada.
   function mostrar(op) {
     var chave = JSON.stringify(op.disputa);
     if (show && show.inicio === op.inicio && show.chave === chave) return;
     var mesma = show && show.inicio === op.inicio;
     show = {
-      disputa: op.disputa, chave: chave, inicio: op.inicio, comSom: op.comSom, aoFim: op.aoFim,
+      disputa: op.disputa, chave: chave, inicio: op.inicio, comSom: op.comSom, pular: op.pular, aoPular: op.aoPular, aoFim: op.aoFim,
       roteiro: T.montar(op.disputa)
     };
     document.documentElement.classList.add("com-palco");
@@ -251,7 +255,9 @@
   function montar(section) {
     lugar = section;
     lugar.addEventListener("click", function (e) {
-      if (e.target.closest('[data-palco="pular"]')) fim();
+      if (!e.target.closest('[data-palco="pular"]')) return;
+      show.aoPular();
+      fim();
     });
   }
 

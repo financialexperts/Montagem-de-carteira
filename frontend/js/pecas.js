@@ -99,18 +99,19 @@
         // no "como funciona" da entrada, a carta não tem ativo: só o percentual
         var a = C.ativo(it.id);
         node.innerHTML = (a ? I.svg(C.categoria(a.cat).icone) : "") + '<b class="carta__pct"></b>' +
-          (a ? '<span class="carta__nome">' + a.nome + "</span>" : "");
+          (a ? '<span class="carta__nome">' + (regra.ativos > 2 && a.curto || a.nome) + "</span>" : "");
       }
       return node;
     }
 
-    // d: { g, itens, verso, fechada, info }. verso = as cartas viradas (a
-    // carteira dos outros grupos: dá pra ver quantas são, e não quais)
+    // d: { g, itens, verso, fechada, info, fecho }. verso = as cartas viradas (a
+    // carteira dos outros grupos: dá pra ver quantas são, e não quais); info e
+    // fecho = outro texto no lugar de "3 de 5 ativos" e do total
     function mostrar(d) {
       var sit = C.situacao(d.itens, idCarteira);
       el.setAttribute("data-g", d.g);
       el.style.setProperty("--pct", Math.min(100, sit.pct));
-      el.classList.toggle("is-ok", sit.ok);
+      el.classList.toggle("is-ok", sit.ok && !d.fecho);
       el.classList.toggle("is-passou", sit.pct > 100);
       el.classList.toggle("is-fechada", !!d.fechada);
 
@@ -145,16 +146,16 @@
       }
 
       pintar(info, d.info || esc(sit.ativos + " de " + F.qtd(regra.ativos, "ativo", "ativos")));
-      pintar(fecho, d.fechada ? I.svg("cadeado") : "<b>" + sit.pct + "%</b>");
+      pintar(fecho, d.fecho || (d.fechada ? I.svg("cadeado") : "<b>" + sit.pct + "%</b>"));
     }
 
     return { el: el, id: idCarteira, mostrar: mostrar };
   }
 
-  // a carteira escrita numa linha: "Bitcoin 40%, Dólar 60%"
+  // a carteira escrita, do maior percentual para o menor (vai dentro de um ul)
   function emTexto(itens) {
     return itens.slice().sort(function (a, b) { return b.pct - a.pct; })
-      .map(function (it) { return C.ativo(it.id).nome + " " + it.pct + "%"; });
+      .map(function (it) { return "<li><span>" + C.ativo(it.id).nome + "</span> <b>" + it.pct + "%</b></li>"; }).join("");
   }
 
   /* ============ revelar ============ */

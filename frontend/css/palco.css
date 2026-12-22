@@ -94,14 +94,14 @@
    lugar andando. A linha do zero fica onde a escala mandar (--zero). */
 .corrida{grid-area:corrida;align-self:center;min-width:0;padding-bottom:3vh}
 .corrida__titulo{margin-bottom:14px;font-size:clamp(17px,1.6vw,26px);font-weight:600;color:var(--suave)}
-.corrida__pista{--h:clamp(66px,calc((100vh - 210px) / var(--n)),138px);position:relative;height:calc(var(--n) * var(--h));margin:0;padding:0;list-style:none}
+.corrida__pista{--h:clamp(66px,calc((100vh - 210px) / var(--n)),max(138px,17vh));position:relative;height:calc(var(--n) * var(--h));margin:0;padding:0;list-style:none}
 .raia{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr 1fr;align-items:center;column-gap:20px;height:calc(var(--h) - 12px);padding:4px 20px 4px 14px;border-radius:20px;background:rgba(255,255,255,.055);transform:translateY(calc(var(--i) * var(--h)));transition:transform .75s cubic-bezier(.3,1.15,.4,1),background .3s}
 .raia.is-lider{background:rgba(255,255,255,.13)}
 .raia__selo{position:relative;grid-row:1 / -1;display:grid;place-items:center}
 .raia__selo .selo{width:clamp(40px,min(4vw,calc(var(--h) * .5)),66px);height:clamp(40px,min(4vw,calc(var(--h) * .5)),66px);font-size:clamp(20px,2vw,33px)}
 .raia__selo .ico--coroa{position:absolute;left:50%;bottom:calc(100% - 7px);width:28px;height:28px;margin-left:-14px;fill:#F2C14E;color:#8A6410;stroke-width:1.4;opacity:0;transform:translateY(8px) scale(.4);transition:opacity .25s,transform .5s var(--spring)}
 .raia.is-lider .ico--coroa{opacity:1;transform:none}
-.trilho{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) 7.6em;align-items:center;gap:14px;font-size:clamp(14px,1.15vw,19px)}
+.trilho{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) 5.8em;align-items:center;gap:14px;font-size:clamp(14px,1.15vw,24px)}
 .trilho[data-c="c1"]{align-self:end;padding-bottom:calc(var(--h) * .035)}
 .trilho[data-c="c2"]{align-self:start;padding-top:calc(var(--h) * .035)}
 .trilho__n{font-size:.88em;white-space:nowrap;color:var(--suave)}
@@ -115,12 +115,15 @@
 .trilho:not(.is-vale) .trilho__v{font-weight:500;color:var(--suave)}
 .trilho.is-fora .trilho__v{font-family:var(--ff-body);font-size:.88em;font-weight:400;letter-spacing:0;color:var(--suave)}
 .trilho.is-fora .trilho__pista{opacity:.3}
-/* o quanto o ativo somou, subindo do lado do número */
-.trilho__mais{position:absolute;right:0;bottom:55%;padding:1px 8px;border-radius:999px;font-family:var(--ff-mono);font-size:.94em;font-style:normal;font-weight:600;letter-spacing:-.04em;white-space:nowrap;color:#fff;opacity:0;pointer-events:none}
+/* o quanto o ativo somou, logo depois da ponta da barra (e, na barra que
+   chega ao fim da pista, em cima do fim dela) */
+.trilho__mais{--larg:5.5em;position:absolute;top:50%;left:min(calc(var(--ponta,0) * 1% + 8px),calc(100% - var(--larg)));width:var(--larg);margin-top:-.85em;border-radius:999px;box-shadow:0 0 0 2px var(--surface);font-family:var(--ff-mono);font-size:.92em;font-style:normal;font-weight:600;line-height:1.7;letter-spacing:-.04em;text-align:center;white-space:nowrap;color:#fff;opacity:0;pointer-events:none}
 .trilho__mais.is-alta{background:var(--alta)}
 .trilho__mais.is-baixa{background:var(--baixa)}
-.trilho__mais.is-on{animation:somou 1.5s cubic-bezier(.16,1,.3,1)}
-@keyframes somou{0%{opacity:0;transform:translateY(12px) scale(.7)}18%{opacity:1;transform:none}70%{opacity:1;transform:translateY(-4px)}100%{opacity:0;transform:translateY(-16px)}}
+.trilho__mais.is-on{animation:somou 1.6s cubic-bezier(.16,1,.3,1)}
+.is-final .trilho__mais.is-on{animation-duration:3.9s}
+@keyframes somou{0%{opacity:0;transform:translateX(-16px) scale(.7)}16%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.trilho__mais.is-on{opacity:1;animation:none!important}}
 .is-final[data-cena="aberto"] .trilho__pista i,
 .is-final[data-cena="aberto"] .trilho__pista::before{transition-duration:1.7s}
 
@@ -152,7 +155,7 @@
   .raia{column-gap:11px;height:calc(var(--h) - 6px);padding:2px 12px 2px 8px;border-radius:14px}
   .raia__selo .selo{width:clamp(30px,calc(var(--h) * .56),46px);height:clamp(30px,calc(var(--h) * .56),46px);font-size:clamp(16px,calc(var(--h) * .28),23px)}
   .raia__selo .ico--coroa{width:20px;height:20px;margin-left:-10px;bottom:calc(100% - 6px)}
-  .trilho{grid-template-columns:auto minmax(0,1fr) 5.6em;gap:8px;font-size:13.5px}
+  .trilho{grid-template-columns:auto minmax(0,1fr) 5.4em;gap:8px;font-size:13.5px}
   .trilho__n span{display:none}
   .trilho__pista{height:clamp(9px,calc(var(--h) * .17),16px)}
   .trilho__pista::before{top:-3px;bottom:-3px}

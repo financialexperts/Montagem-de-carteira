@@ -24,7 +24,7 @@
 
   var user = null;
   var nome = null;               // função que diz o nome do professor
-  var prof = null;               // { p, t, m, fim, r, x } ou null (não é professor aqui)
+  var prof = null;               // { p, t, m, fim, r, s, x } ou null (não é professor aqui)
   var relogio = null;
 
   function ler(k) { try { return localStorage.getItem(k); } catch (err) { return null; } }
@@ -36,7 +36,7 @@
     if (mudou) prof.m = Math.max(Math.round(R.agora()), prof.m + 1);
     R.gravar(R.PROF, {
       nome: nome(),
-      picks: { v: 1, p: prof.p, t: prof.t, m: prof.m, fim: prof.fim, r: prof.r, x: prof.x ? 1 : 0 }
+      picks: { v: 1, p: prof.p, t: prof.t, m: prof.m, fim: prof.fim, r: prof.r, s: prof.s ? 1 : 0, x: prof.x ? 1 : 0 }
     });
   }
 
@@ -44,7 +44,7 @@
     return global.Jogo.dados().profs.filter(function (x) { return x.user === user.id; })[0] || null;
   }
 
-  function copia(l) { return { p: l.p, t: l.t, m: l.m, fim: l.fim, r: l.r, x: l.x }; }
+  function copia(l) { return { p: l.p, t: l.t, m: l.m, fim: l.fim, r: l.r, s: l.s, x: l.x }; }
 
   // o professor com a tela aberta em dois aparelhos (o computador do projetor e
   // o celular): vale a última coisa que ele fez, em qualquer um
@@ -58,7 +58,7 @@
 
   function novaPartida() {
     var t = Math.round(R.agora());
-    prof = { p: P.idDoProf(user.id, t), t: t, m: prof ? prof.m : 0, fim: 0, r: 0, x: false };
+    prof = { p: P.idDoProf(user.id, t), t: t, m: prof ? prof.m : 0, fim: 0, r: 0, s: false, x: false };
     gravar(true);
   }
 
@@ -113,6 +113,13 @@
     gravar(true);
   }
 
+  // pula a revelação e vai direto para o resultado, em todos os aparelhos
+  function pular() {
+    if (!prof || !prof.r || prof.s) return;
+    prof.s = true;
+    gravar(true);
+  }
+
   global.Professor = {
     // u = quem entrou; nomeDe = função que devolve o nome dele
     preparar: function (u, nomeDe) { user = u; nome = nomeDe; R.ouvir(acompanhar); },
@@ -130,6 +137,7 @@
     novaPartida: novaPartida,
     tempo: tempo,
     maisUmMinuto: maisUmMinuto,
-    revelar: revelar
+    revelar: revelar,
+    pular: pular
   };
 })(window);

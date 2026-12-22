@@ -60,7 +60,7 @@
     corpo.setAttribute("data-g", g.g);
     C.CARTEIRAS.forEach(function (c) {
       carts[c.id].mostrar({ g: g.g, itens: g.itens[c.id], fechada: true, info: "Fechada" });
-      Pecas.pintar(carts[c.id].lista, Pecas.emTexto(g.itens[c.id]).map(function (t) { return "<li>" + t + "</li>"; }).join(""));
+      Pecas.pintar(carts[c.id].lista, Pecas.emTexto(g.itens[c.id]));
     });
 
     var faltam = e.grupos.filter(function (x) { return !x.enviou; });

@@ -344,7 +344,7 @@
       title: "Enviar as carteiras do Grupo " + g.g + "?",
       html: C.CARTEIRAS.map(function (c) {
         return '<div class="resumo"><p class="resumo__nome">' + c.nome + '</p><ul class="resumo__itens">' +
-          Pecas.emTexto(g.itens[c.id]).map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul></div>";
+          Pecas.emTexto(g.itens[c.id]) + "</ul></div>";
       }).join("") + "<p>Todo mundo do grupo concorda? Dá para mudar até o resultado sair.</p>",
       cancel: "Ainda não",
       ok: "Enviar"
