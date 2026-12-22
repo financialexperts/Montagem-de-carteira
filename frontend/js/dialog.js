@@ -16,7 +16,10 @@
     document.body.appendChild(dlg);
     dlg.addEventListener("click", function (e) {
       var b = e.target.closest("[data-dialog]");
-      if (b) { if (b.getAttribute("data-dialog") === "ok") confirmar(); else close(false); }
+      if (b) {
+        var v = b.getAttribute("data-dialog");
+        if (v === "ok") confirmar(); else close(v === "cancel" ? false : v);
+      }
       // o clique fora do conteúdo (no fundo escuro) fecha
       else if (e.target === dlg) close(false);
     });
@@ -49,7 +52,9 @@
   }
 
   // opts: { title, html, ok, cancel, icon, danger, validar }. Devolve uma
-  // Promise com true (o botão principal) ou false (desistiu).
+  // Promise com true (o botão principal) ou false (desistiu, ou fechou). Um
+  // botão a mais no html, com data-dialog="nome", devolve o nome dele.
+  // cancel: false tira o botão de desistir.
   function open(opts) {
     ensure();
     close(false);
@@ -60,7 +65,8 @@
       '<div class="dialog__msg">' + opts.html + "</div>" +
       '<p class="error" role="alert"></p>' +
       '<div class="dialog__actions">' +
-        '<button type="button" class="btn btn--ghost glass" data-dialog="cancel">' + (opts.cancel || "Cancelar") + "</button>" +
+        (opts.cancel === false ? "" :
+          '<button type="button" class="btn btn--ghost glass" data-dialog="cancel">' + (opts.cancel || "Cancelar") + "</button>") +
         '<button type="button" class="btn glass ' + (opts.danger ? "btn--danger" : "btn--primary") + '" data-dialog="ok"' + (validar ? "" : " autofocus") + ">" + opts.ok + "</button>" +
       "</div></div>";
     document.documentElement.classList.add("com-dialog");

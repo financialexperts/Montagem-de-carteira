@@ -1,10 +1,10 @@
 (function (global) {
   "use strict";
 
-  // O aviso de quando uma ação ainda não pode (conferir a diferença total
-  // com decisão em aberto, por exemplo). Fica preso no pé da tela, e não no
-  // alto da lista, porque quem toca lá embaixo precisa ver o aviso sem subir
-  // a página. Some sozinho depois de alguns segundos, ou no "fechar".
+  // O aviso do pé da tela, como na Teoria das caixas: o que ainda não dá para
+  // fazer ("A Carteira 1 já tem 5 ativos…") e as novidades da partida ("O
+  // Grupo 2 enviou as carteiras!"). Some sozinho depois de alguns segundos, ou
+  // no "fechar".
   var TEMPO = 6000;
   var timer = null;
 
@@ -15,16 +15,22 @@
     el("toast").hidden = true;
   }
 
-  function show(msg) {
+  // opts.g = o grupo da novidade: o aviso fica com o selo e a cor dele, no
+  // lugar do sinal de atenção. opts.bom = uma boa notícia (com o check verde)
+  function show(msg, opts) {
+    var o = opts || {};
     var toast = el("toast");
     // esconde e mostra de novo pra a animação de entrada repetir quando um
     // aviso chega com outro ainda na tela
     toast.hidden = true;
     void toast.offsetWidth;
+    toast.classList.toggle("toast--grupo", !!o.g);
+    toast.classList.toggle("toast--bom", !!o.bom);
+    if (o.g) toast.setAttribute("data-g", o.g); else toast.removeAttribute("data-g");
     el("toast-text").textContent = msg;
     toast.hidden = false;
     clearTimeout(timer);
-    timer = setTimeout(hide, TEMPO);
+    timer = setTimeout(hide, o.g || o.bom ? 4200 : TEMPO);
   }
 
   function mount() {
