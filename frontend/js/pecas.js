@@ -125,8 +125,11 @@
         }
         if (cartas.children[i] !== node) cartas.insertBefore(node, cartas.children[i] || null);
         if (!d.verso) node.querySelector(".carta__pct").textContent = it.pct + "%";
-        // na próxima volta do navegador, pra a carta nova subir de dentro
-        requestAnimationFrame(function () { node.style.setProperty("--p", d.verso ? 100 / regra.ativos : it.pct); });
+        // Na próxima volta do navegador, pra a carta nova subir de dentro. A
+        // altura cresce mais no começo: assim dá pra ver a diferença entre 10%
+        // e 20%, que é onde quase todas ficam.
+        var alto = d.verso ? 35 : 100 * Math.pow(it.pct / 100, 0.6);
+        requestAnimationFrame(function () { node.style.setProperty("--p", alto.toFixed(1)); });
       });
       Object.keys(feitas).forEach(function (k) {
         if (usados[k]) return;

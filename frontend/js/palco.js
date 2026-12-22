@@ -32,7 +32,7 @@
       '<ol class="corrida__pista" style="--n:' + disputa.length + '">' + disputa.map(function (x, i) {
         return '<li class="raia" data-g="' + x.g + '" style="--i:' + i + '"><span class="raia__selo">' + I.svg("coroa") + Pecas.selo(x.g) + "</span>" +
           C.CARTEIRAS.map(function (c) {
-            return '<div class="trilho" data-c="' + c.id + '"><span class="trilho__n">' + c.nome + '</span><span class="trilho__pista"><i></i></span>' +
+            return '<div class="trilho" data-c="' + c.id + '"><span class="trilho__n">' + c.nome.replace(/^Carteira /, "<span>Carteira </span>") + '</span><span class="trilho__pista"><i></i></span>' +
               '<b class="trilho__v">' + (x[c.id] ? F.rent(0) : "incompleta") + '</b><em class="trilho__mais"></em></div>';
           }).join("") + "</li>";
       }).join("") + "</ol>";
@@ -142,7 +142,7 @@
     lugar.innerHTML = '<div class="palco" data-cena="contagem" tabindex="-1">' +
       '<div class="palco__topo"><p class="palco__passo"></p><ol class="palco__pontos" aria-hidden="true">' +
         new Array(show.roteiro.total + 1).join("<li></li>") + "</ol>" +
-        '<div class="palco__botoes">' + Pecas.som() + '<button class="btn btn--sm palco__pular" type="button" data-palco="pular">Pular</button></div></div>' +
+        '<div class="palco__botoes">' + (show.comSom ? Pecas.som() : "") + '<button class="btn btn--sm palco__pular" type="button" data-palco="pular">Pular</button></div></div>' +
       '<div class="contagem"><p class="contagem__txt">Os mercados vão abrir em</p><p class="contagem__n"></p>' +
         '<div class="contagem__grupos">' + show.disputa.map(function (x) { return Pecas.selo(x.g, "selo--lg"); }).join(show.disputa.length > 1 ? '<span class="contagem__x">×</span>' : "") + "</div></div>" +
       '<div class="palco__centro"><p class="palco__final">E, por último…</p><div class="palco__ficha"></div><div class="palco__donos"></div></div>' +

@@ -140,6 +140,12 @@
     });
 
     estreita.addEventListener("change", function () { atualizar(); });
+
+    // a faixa das carteiras ganha o fundo de vidro só depois de grudar no alto
+    var fita = mesa.querySelector(".fita");
+    global.addEventListener("scroll", function () {
+      if (mesa.offsetParent) fita.classList.toggle("is-presa", fita.getBoundingClientRect().top <= (parseFloat(getComputedStyle(fita).top) || 0) + 1);
+    }, { passive: true });
   }
 
   function pctDe(c, id) {
@@ -277,7 +283,7 @@
   // diz o que falta e, quando dá, tem um botão só: o que vem agora
   function proximo(g) {
     var tudo = C.CARTEIRAS.every(function (c) { return g.sit[c.id].ok; });
-    if (tudo) return { txt: "As 2 carteiras estão prontas", sub: "Confiram com o grupo e enviem.", acao: "enviar", rotulo: "Enviar as carteiras", bom: true };
+    if (tudo) return { txt: "Tudo pronto!", sub: "Confiram com o grupo e enviem.", acao: "enviar", rotulo: "Enviar as carteiras", bom: true };
 
     // no celular, fala da carteira que está à vista; no computador, da
     // primeira que falta
