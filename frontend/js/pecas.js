@@ -96,8 +96,10 @@
       var node = document.createElement("div");
       node.className = "carta" + (verso ? " carta--verso" : "");
       if (!verso) {
+        // no "como funciona" da entrada, a carta não tem ativo: só o percentual
         var a = C.ativo(it.id);
-        node.innerHTML = I.svg(C.categoria(a.cat).icone) + '<b class="carta__pct"></b><span class="carta__nome">' + a.nome + "</span>";
+        node.innerHTML = (a ? I.svg(C.categoria(a.cat).icone) : "") + '<b class="carta__pct"></b>' +
+          (a ? '<span class="carta__nome">' + a.nome + "</span>" : "");
       }
       return node;
     }
@@ -150,6 +152,32 @@
   function emTexto(itens) {
     return itens.slice().sort(function (a, b) { return b.pct - a.pct; })
       .map(function (it) { return C.ativo(it.id).nome + " " + it.pct + "%"; });
+  }
+
+  /* ============ revelar ============ */
+  // A confirmação de quem vai revelar o resultado (o professor, ou um grupo
+  // quando a partida não tem professor): diz o que acontece com cada grupo que
+  // ainda não enviou.
+  function confirmarRevelar(e) {
+    var faltam = e.grupos.filter(function (g) { return !g.enviou; });
+    var html = "<p>Os ativos vão abrir um por um, ao mesmo tempo em todos os aparelhos. Depois disso, ninguém muda mais nada.</p>";
+    if (faltam.length) {
+      html = "<p>Ainda " + (faltam.length === 1 ? "tem um grupo que não enviou" : "tem grupos que não enviaram") + ':</p><ul class="faltam">' +
+        faltam.map(function (g) {
+          var boas = C.CARTEIRAS.filter(function (c) { return g.sit[c.id].ok; });
+          var txt = boas.length === C.CARTEIRAS.length ? "as 2 carteiras estão completas e valem como estão"
+            : boas.length ? "só a " + boas[0].nome + " está completa, e é ela que vale"
+            : "nenhuma carteira completa, fica fora do ranking";
+          return "<li>" + selo(g.g, "selo--sm") + "<span><strong>Grupo " + g.g + "</strong>: " + txt + ".</span></li>";
+        }).join("") + "</ul>" + html;
+    }
+    return global.Dialog.open({
+      icon: "revelar",
+      title: "Revelar o resultado?",
+      html: html,
+      cancel: faltam.length ? "Esperar" : "Ainda não",
+      ok: faltam.length ? "Revelar assim mesmo" : "Revelar"
+    });
   }
 
   /* ============ o relógio da partida ============ */
@@ -205,6 +233,7 @@
     rivais: rivais,
     cart: cart,
     emTexto: emTexto,
+    confirmarRevelar: confirmarRevelar,
     relogio: relogio,
     andarRelogios: andarRelogios,
     faixa: faixa,

@@ -93,7 +93,8 @@
       else if (acao === "resultado") { J.assistir(a.anterior || a.p); aoEntrar(); return; }
       atualizar();
     });
-    el("entrada-voltar").addEventListener("click", function () { aoVoltar(); });
+    // (sem estar em grupo nenhum, ele é o "Ver o resultado…", tratado ali em cima)
+    el("entrada-voltar").addEventListener("click", function () { if (J.eu()) aoVoltar(); });
     el("form-entrada").addEventListener("submit", function (e) { e.preventDefault(); entrar(); });
   }
 

@@ -74,7 +74,7 @@
     return new Promise(function (resolve) { resolver = resolve; });
   }
 
-  // fecha sem resposta (o resultado saiu enquanto a janela estava aberta, por
-  // exemplo)
-  global.Dialog = { open: open, fechar: function () { close(false); }, aberta: function () { return !!(dlg && dlg.open); } };
+  // fechar = fecha sem resposta (a Promise vem com null): o resultado saiu
+  // enquanto a janela estava aberta, por exemplo
+  global.Dialog = { open: open, fechar: function () { close(null); }, aberta: function () { return !!(dlg && dlg.open); } };
 })(window);

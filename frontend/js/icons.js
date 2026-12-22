@@ -31,6 +31,7 @@
     // os botões e avisos
     mais: '<path d="M12 5.5v13M5.5 12h13"/>',
     menos: '<path d="M5.5 12h13"/>',
+    fechar: '<path d="M7 7l10 10M17 7 7 17"/>',
     dividir: '<path d="M4.5 12h15"/><path class="ico-pips" d="M12 6.8h.01M12 17.2h.01"/>',
     vai: '<path class="ico-vai" d="M9.5 5.5 16 12l-6.5 6.5"/>',
     volta: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
