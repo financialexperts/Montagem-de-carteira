@@ -84,6 +84,9 @@
   // o que o aluno vê sobre o salvamento: "abrindo", "salvando", "salvo" ou
   // "fora" (sem conexão, com o motivo)
   var situacao = { estado: "abrindo", motivo: "" };
+  // a conexão caiu, e ainda falta gravar alguma coisa (ou ler de novo). Fica
+  // à parte da situação pra o aviso não piscar a cada toque sem internet.
+  var caiu = false;
   function setSituacao(estado, motivo) {
     if (situacao.estado === estado && situacao.motivo === (motivo || "")) return;
     situacao = { estado: estado, motivo: motivo || "" };
@@ -138,14 +141,15 @@
         var mudou = false;
         (res.data || []).forEach(function (row) { if (guardar(row)) mudou = true; });
         conferirMinhas(res.data || [], comecou);
-        if (situacao.estado === "abrindo" || (situacao.estado === "fora" && !temPendente())) setSituacao("salvo");
+        if (!temPendente()) caiu = false;
+        if (situacao.estado === "abrindo" || (situacao.estado === "fora" && !caiu)) setSituacao("salvo");
         if (mudou) avisar();
         return true;
       })
       .then(null, function (err) {
         falhas++;
         // uma falha só pode ser um soluço da rede: avisa na segunda
-        if (falhas > 1 || situacao.estado === "abrindo") setSituacao("fora", textoDoErro(err));
+        if (falhas > 1 || situacao.estado === "abrindo") { caiu = true; setSituacao("fora", textoDoErro(err)); }
         return false;
       })
       .then(function (ok) { puxando = null; return ok; });
@@ -228,7 +232,7 @@
     };
     linhas[chave(row)] = row;
     pendente[game] = { row: row, scores: dados.scores || {}, mandada: false };
-    setSituacao("salvando");
+    if (!caiu) setSituacao("salvando");
     avisar();
     clearTimeout(timers[game]);
     timers[game] = setTimeout(function () { enviar(game); }, ESPERA);
@@ -256,11 +260,12 @@
       tentativa[game] = 0;
       if (pendente[game] === p) delete pendente[game];
       // a conexão voltou agora: busca já o que os outros mudaram
-      if (situacao.estado === "fora") puxar();
+      if (caiu) { caiu = false; puxar(); }
       if (temPendente()) enviar(Object.keys(pendente)[0]);
       else setSituacao("salvo");
     }).then(null, function (err) {
       gravando[game] = false;
+      caiu = true;
       setSituacao("fora", textoDoErro(err));
       tentativa[game] = Math.min((tentativa[game] || 0) + 1, 6);
       clearTimeout(timers[game]);
