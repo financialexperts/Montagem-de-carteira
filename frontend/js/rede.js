@@ -128,6 +128,7 @@
   // lê do banco as linhas de agora
   function puxar() {
     if (puxando) return puxando;
+    var comecou = Date.now();
     var desde = new Date(agora() - JANELA).toISOString();
     puxando = noMaximo(9000, db().from(TABLE).select("user_id,game,player_name,picks,updated_at")
       .in("game", [ALUNO, PROF]).gt("updated_at", desde).limit(1000))
@@ -136,7 +137,7 @@
         falhas = 0;
         var mudou = false;
         (res.data || []).forEach(function (row) { if (guardar(row)) mudou = true; });
-        conferirMinhas(res.data || []);
+        conferirMinhas(res.data || [], comecou);
         if (situacao.estado === "abrindo" || (situacao.estado === "fora" && !temPendente())) setSituacao("salvo");
         if (mudou) avisar();
         return true;
@@ -198,9 +199,10 @@
   // Uma gravação que ficou pendurada na rede pode chegar ao banco depois da
   // mais nova e tomar o lugar dela. Se a minha linha no banco está mais velha
   // do que a que eu já gravei, ela vai de novo.
-  function conferirMinhas(rows) {
+  function conferirMinhas(rows, comecou) {
     Object.keys(gravada).forEach(function (game) {
-      if (pendente[game]) return;
+      // uma leitura que começou antes da gravação ainda não a tinha
+      if (pendente[game] || comecou < gravada[game].quando) return;
       var noBanco = rows.filter(function (r) { return r.game === game && r.user_id === user.id; })[0];
       if (noBanco && hora(noBanco) >= hora(gravada[game].row)) return;
       if (linhas[game + "|" + user.id] !== gravada[game].row) return;
@@ -243,6 +245,7 @@
     }, { onConflict: "user_id,game" })).then(function (res) {
       if (res.error) throw res.error;
       gravando[game] = false;
+      p.quando = Date.now();
       gravada[game] = p;
       tentativa[game] = 0;
       if (pendente[game] === p) delete pendente[game];
