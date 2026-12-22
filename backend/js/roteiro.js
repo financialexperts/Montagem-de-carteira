@@ -23,7 +23,8 @@
     abertoFinal: 4200
   };
 
-  // disputa: [{ g: 1, c1: itens ou null, c2: itens ou null }]
+  // disputa: [{ g: 1, c1: itens ou null, c2: itens ou null }]. O g 0 é o Tesouro
+  // Selic, que corre contra o grupo quando só tem um (não conta como dono)
   function montar(disputa) {
     var cenas = [{ tipo: "contagem", ini: 0, fim: TEMPO.contagem }];
     var t = TEMPO.contagem;
@@ -49,6 +50,7 @@
       // quem tem este ativo: o maior percentual que ele tem no grupo
       var donos = [];
       disputa.forEach(function (x) {
+        if (!x.g) return;
         var maior = 0;
         C.CARTEIRAS.forEach(function (c) {
           (x[c.id] || []).forEach(function (it) { if (it.id === id) maior = Math.max(maior, it.pct); });

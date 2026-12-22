@@ -199,14 +199,18 @@
       : '<p class="fim-espera">Quando o professor abrir outra partida, ela aparece aqui sozinha.</p>') + "</div>";
   }
 
+  function tituloDoRanking() {
+    if (semDecisivo) return "Se o " + C.decisivo().nome + " tivesse ficado em 0%";
+    return disputam().length === 1 ? "O grupo contra o Tesouro Selic" : "Ranking dos grupos";
+  }
+
   function desenhar() {
     var lista = concorrentes();
-    var um = disputam().length === 1;
     lugar.classList.add("resultado");
     lugar.classList.remove("is-anima");
     lugar.classList.toggle("is-telao", !!op.telao);
     lugar.innerHTML = htmlAbre() + (lista.length
-      ? '<section class="ranking card"><h2 class="invcard__title">' + (um ? "O grupo contra o Tesouro Selic" : "Ranking dos grupos") + "</h2>" +
+      ? '<section class="ranking card"><h2 class="invcard__title">' + tituloDoRanking() + "</h2>" +
           '<div class="ranking__corpo">' + htmlRanking(lista) + "</div>" + htmlESe(lista) + "</section>" + htmlBotoes() + htmlDentro()
       : htmlBotoes()) +
       '<section class="lembrar card"><h2 class="invcard__title">' + I.svg("lampada") + "O que lembrar dessa aula</h2><ol>" +
@@ -262,6 +266,7 @@
       semDecisivo = e.target.checked;
       var lista = concorrentes();
       lugar.classList.add("is-anima");
+      lugar.querySelector(".ranking h2").textContent = tituloDoRanking();
       lugar.querySelector(".ranking__corpo").innerHTML = htmlRanking(lista);
       lugar.querySelector(".ese__nota").textContent = notaDoESe(lista);
       E.tocar("carta");

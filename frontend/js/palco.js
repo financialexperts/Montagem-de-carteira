@@ -27,12 +27,15 @@
   // maior soma: por isso, quando um ativo dispara, as outras barras encolhem
   // na frente de todo mundo.
   function htmlCorrida(disputa) {
-    var um = disputa.length === 1;
-    return '<h2 class="corrida__titulo">' + (um ? "A corrida das 2 carteiras" : "A corrida dos grupos") + "</h2>" +
+    var sozinho = disputa.some(function (x) { return !x.g; });
+    var ref = C.ativo(C.REFERENCIA);
+    return '<h2 class="corrida__titulo">' + (sozinho ? "A corrida contra o " + ref.nome : "A corrida dos grupos") + "</h2>" +
       '<ol class="corrida__pista" style="--n:' + disputa.length + '">' + disputa.map(function (x, i) {
         return '<li class="raia" data-g="' + x.g + '" style="--i:' + i + '"><span class="raia__selo">' + I.svg("coroa") + Pecas.selo(x.g) + "</span>" +
           C.CARTEIRAS.map(function (c) {
-            return '<div class="trilho" data-c="' + c.id + '"><span class="trilho__n">' + c.nome.replace(/^Carteira /, "<span>Carteira </span>") + '</span><span class="trilho__pista"><i></i><em class="trilho__mais"></em></span>' +
+            if (!x.g && !x[c.id]) return "";
+            var nome = x.g ? c.nome.replace(/^Carteira /, "<span>Carteira </span>") : "<span>" + ref.curto + "</span>";
+            return '<div class="trilho" data-c="' + c.id + '"><span class="trilho__n">' + nome + '</span><span class="trilho__pista"><i></i><em class="trilho__mais"></em></span>' +
               '<b class="trilho__v">' + (x[c.id] ? F.rent(0) : "incompleta") + "</b></div>";
           }).join("") + "</li>";
       }).join("") + "</ol>";
@@ -80,6 +83,7 @@
       li.classList.toggle("is-lider", show.disputa.length > 1 && mexeu && x.melhor === ordem[0].melhor);
       C.CARTEIRAS.forEach(function (c) {
         var trilho = li.querySelector('[data-c="' + c.id + '"]');
+        if (!trilho) return;
         var pts = x.s[c.id];
         trilho.classList.toggle("is-fora", pts === null);
         trilho.classList.toggle("is-vale", x.vale === c.id);

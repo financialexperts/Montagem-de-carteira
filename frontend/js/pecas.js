@@ -21,9 +21,10 @@
   }
 
   /* ============ os grupos e os alunos ============ */
-  // a cor de cada grupo vem do data-g (jogo.css)
+  // a cor de cada grupo vem do data-g (jogo.css); o 0 é o Tesouro Selic, que
+  // corre contra o grupo quando só tem um
   function selo(g, classe) {
-    return '<span class="selo' + (classe ? " " + classe : "") + '" data-g="' + g + '" aria-hidden="true">' + g + "</span>";
+    return '<span class="selo' + (classe ? " " + classe : "") + '" data-g="' + g + '" aria-hidden="true">' + (g || "R$") + "</span>";
   }
 
   // os círculos com as iniciais; passou do máximo, o último vira "+3"
@@ -145,7 +146,7 @@
         cartas.appendChild(vaga);
       }
 
-      pintar(info, d.info || esc(sit.ativos + " de " + F.qtd(regra.ativos, "ativo", "ativos")));
+      pintar(info, d.info || sit.ativos + " de " + regra.ativos + '<span class="cart__un"> ativos</span>');
       pintar(fecho, d.fecho || (d.fechada ? I.svg("cadeado") : "<b>" + sit.pct + "%</b>"));
     }
 

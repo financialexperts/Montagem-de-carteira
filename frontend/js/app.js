@@ -37,10 +37,14 @@
   function partida() { return Prof.ativo() ? Prof.partida() : J.partida(); }
   function chaveDe(e) { return e.p + "|" + e.revelada; }
 
-  // os grupos que entram na revelação, com as carteiras que valem
+  // Os grupos que entram na revelação, com as carteiras que valem. Um grupo
+  // sozinho corre contra o Tesouro Selic, com o dinheiro todo nele (como no
+  // resultado): assim também tem disputa.
   function disputa(e) {
-    return e.grupos.filter(function (g) { return g.compete; })
+    var lista = e.grupos.filter(function (g) { return g.compete; })
       .map(function (g) { return { g: g.g, c1: g.vale.c1, c2: g.vale.c2 }; });
+    if (lista.length === 1) lista.push({ g: 0, c1: [{ id: global.Carteira.REFERENCIA, pct: 100 }], c2: null });
+    return lista;
   }
 
   function qualTela(e) {

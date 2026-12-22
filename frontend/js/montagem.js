@@ -247,7 +247,7 @@
       carts[c.id].mostrar({
         g: g.g,
         itens: itens,
-        info: sit.ativos + " de " + F.qtd(c.ativos, "ativo", "ativos") +
+        info: sit.ativos + " de " + c.ativos + '<span class="cart__un"> ativos</span>' +
           (cats ? '<span class="cart__cats"> · ' + F.qtd(cats, "categoria", "categorias") + "</span>" : "")
       });
 
