@@ -255,6 +255,8 @@
       gravada[game] = p;
       tentativa[game] = 0;
       if (pendente[game] === p) delete pendente[game];
+      // a conexão voltou agora: busca já o que os outros mudaram
+      if (situacao.estado === "fora") puxar();
       if (temPendente()) enviar(Object.keys(pendente)[0]);
       else setSituacao("salvo");
     }).then(null, function (err) {

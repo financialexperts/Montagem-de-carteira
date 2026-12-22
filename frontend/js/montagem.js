@@ -294,6 +294,10 @@
       var falta = s.faltaAtivos === 1 ? "Falta" : "Faltam";
       return { txt: falta + " " + F.qtd(s.faltaAtivos, "ativo", "ativos") + " na " + nome(c), sub: s.ativos ? "" : "Toquem nos ativos para escolher." };
     }
+    // dois colegas puseram o último ativo no mesmo instante
+    if (s.faltaAtivos < 0) {
+      return { txt: (s.faltaAtivos === -1 ? "Sobrou " : "Sobraram ") + F.qtd(-s.faltaAtivos, "ativo", "ativos") + " na " + nome(c), sub: "Ela leva só " + C.carteira(c).ativos + ". Combinem qual sai.", ruim: true };
+    }
     // ninguém mexeu nos percentuais ainda: dá pra começar com partes iguais
     var parado = g.itens[c].every(function (it) { return it.pct === C.REGRAS.minimo; });
     if (s.faltaPct > 0) {
