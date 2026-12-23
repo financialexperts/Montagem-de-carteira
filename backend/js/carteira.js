@@ -124,6 +124,15 @@
     }).filter(function (x) { return x.itens.length > 0; });
   }
 
+  // A ordem em que os ativos abrem na revelação: do que menos mexeu (para cima
+  // ou para baixo) para o que mais mexeu. O que decide a disputa fica por
+  // último, sejam quais forem os números.
+  function ordemDaApresentacao() {
+    return ATIVOS.map(function (a, i) { return { id: a.id, mexeu: Math.abs(a.rent), i: i }; })
+      .sort(function (a, b) { return a.mexeu - b.mexeu || a.i - b.i; })
+      .map(function (x) { return x.id; });
+  }
+
   // 100% dividido em n partes, de 5 em 5 (3 partes: 35, 35 e 30)
   function partesIguais(n) {
     var blocos = 100 / REGRAS.passo;
@@ -182,6 +191,7 @@
     rentabilidade: rentabilidade,
     situacao: situacao,
     porCategorias: porCategorias,
+    ordemDaApresentacao: ordemDaApresentacao,
     partesIguais: partesIguais,
     ranking: ranking
   };

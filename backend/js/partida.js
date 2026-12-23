@@ -192,30 +192,21 @@
     return out;
   }
 
-  // Quem disputa o 1º lugar, já na ordem do ranking: os grupos, cada um com a
-  // melhor das suas 2 carteiras. É o que a revelação e o resultado mostram:
-  //   [{ g, numero: 3, nome: "Grupo 3", pos: 1, pontos, carteira: "c1", itens }, …]
-  // Com um grupo só na aula não tem outro grupo para comparar: quem disputa são
-  // as 2 carteiras dele (sozinho: true).
+  // O ranking: um grupo contra o outro, já na ordem dos lugares. Só grupos
+  // disputam, e cada um entra com o melhor resultado dele. É o que a revelação e
+  // o resultado mostram:
+  //   [{ g: 3, nome: "Grupo 3", pos: 1, pontos, carteira: "c1", itens }, …]
+  // (carteira e itens = de onde veio esse resultado)
   function classificacao(lista) {
     var disputam = lista.filter(function (x) { return x.compete; });
-    if (disputam.length !== 1) {
-      return C.ranking(disputam.map(function (x) { return { g: x.g, c1: x.vale.c1, c2: x.vale.c2 }; })).map(function (r, i, todos) {
-        var g = disputam.filter(function (x) { return x.g === r.g; })[0];
-        return {
-          g: r.g, numero: r.g, nome: "Grupo " + r.g, pos: r.pos, pontos: r.pontos, carteira: r.melhor, itens: g.vale[r.melhor], sozinho: false,
-          // rendeu igual a outro grupo, e quem separou os dois foi a outra carteira
-          desempate: todos.some(function (y) { return y.pontos === r.pontos && y.pos !== r.pos; })
-        };
-      });
-    }
-    var so = disputam[0];
-    var out = C.CARTEIRAS.map(function (c, i) {
-      var itens = so.vale[c.id];
-      return itens && { g: so.g, numero: i + 1, nome: c.nome, pos: 1, pontos: C.pontos(itens), carteira: c.id, itens: itens, sozinho: true };
-    }).filter(Boolean).sort(function (a, b) { return b.pontos - a.pontos; });
-    out.forEach(function (x, i) { x.pos = i && out[i - 1].pontos === x.pontos ? out[i - 1].pos : i + 1; });
-    return out;
+    return C.ranking(disputam.map(function (x) { return { g: x.g, c1: x.vale.c1, c2: x.vale.c2 }; })).map(function (r, i, todos) {
+      var g = disputam.filter(function (x) { return x.g === r.g; })[0];
+      return {
+        g: r.g, nome: "Grupo " + r.g, pos: r.pos, pontos: r.pontos, carteira: r.melhor, itens: g.vale[r.melhor],
+        // rendeu igual a outro grupo, e quem separou os dois foi a outra carteira
+        desempate: todos.some(function (y) { return y.pontos === r.pontos && y.pos !== r.pos; })
+      };
+    });
   }
 
   /* ============ a partida ============ */

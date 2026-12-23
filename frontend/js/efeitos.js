@@ -160,16 +160,21 @@
     // a revelação
     tique: function () { nota(660, 0, 0.09, "square", 0.03); },
     vai: function () { nota(660, 0, 0.1, "triangle", 0.08); nota(990, 0.09, 0.3, "triangle", 0.09); },
-    luz: function () { nota(420, 0, 0.05, "triangle", 0.045); },
+    carta: function () { nota(320, 0, 0.12, "sine", 0.05, 520); },
     sobe: function () { nota(587, 0, 0.14, "triangle", 0.08); nota(880, 0.08, 0.24, "triangle", 0.08); },
-    // o suspense da final: os toques vão ficando mais rápidos
+    desce: function () { nota(392, 0, 0.16, "triangle", 0.08); nota(262, 0.1, 0.3, "triangle", 0.08); },
+    // o suspense do último ativo: os toques vão ficando mais rápidos
     tambor: function () {
-      var t = 0, passo = 0.3;
-      while (t < 4.7) { nota(110 + t * 16, t, 0.09, "triangle", 0.09); t += passo; passo = Math.max(0.055, passo * 0.9); }
+      var t = 0, passo = 0.26;
+      while (t < 3.1) { nota(110 + t * 16, t, 0.09, "triangle", 0.09); t += passo; passo = Math.max(0.055, passo * 0.9); }
     },
     explode: function () {
       [523, 659, 784, 1047, 1319].forEach(function (f, i) { nota(f, i * 0.055, 0.5, "triangle", 0.08); });
       nota(131, 0, 0.7, "sawtooth", 0.05, 65);
+    },
+    vitoria: function () {
+      [523, 523, 523].forEach(function (f, i) { nota(f, i * 0.12, 0.1, "triangle", 0.08); });
+      nota(784, 0.38, 0.5, "triangle", 0.09); nota(1047, 0.52, 0.7, "triangle", 0.08);
     },
     fim: function () {
       [523, 659, 784, 1047].forEach(function (f, i) { nota(f, i * 0.11, 0.3, "triangle", 0.09); });

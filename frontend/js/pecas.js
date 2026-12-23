@@ -80,7 +80,7 @@
   // ainda não enviou.
   function confirmarRevelar(e) {
     var faltam = e.grupos.filter(function (g) { return !g.enviou; });
-    var html = "<p>O ranking sai do último lugar até o 1º, ao mesmo tempo em todos os aparelhos. Depois disso, ninguém muda mais nada.</p>";
+    var html = "<p>Os ativos abrem um por um, ao mesmo tempo em todos os aparelhos, e no fim sai o ranking dos grupos. Depois disso, ninguém muda mais nada.</p>";
     if (e.grupos.length === 1) html = "<p>O resultado aparece ao mesmo tempo em todos os aparelhos. Depois disso, ninguém muda mais nada.</p>";
     if (faltam.length) {
       html = "<p>Ainda " + (faltam.length === 1 ? "tem um grupo que não enviou" : "tem grupos que não enviaram") + ':</p><ul class="faltam">' +

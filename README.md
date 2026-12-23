@@ -1,6 +1,6 @@
 # Montagem de Carteira
 
-A competição da aula **"Montando uma carteira"**: a turma se divide em grupos, cada grupo monta **2 carteiras de investimentos** (a Carteira 1 com 5 ativos e a Carteira 2 com 2) e vence quem tiver a carteira com a **maior rentabilidade**. No fim, o **ranking dos grupos** sai do último lugar até o 1º, ao mesmo tempo em todos os aparelhos.
+A competição da aula **"Montando uma carteira"**: a turma se divide em grupos, cada grupo monta **2 carteiras de investimentos** (a Carteira 1 com 5 ativos e a Carteira 2 com 2) e vence quem tiver a carteira com a **maior rentabilidade**. No fim, os ativos abrem um por um, mostrando quanto cada um rendeu, e os grupos disputam a cada ativo que abre, até sair o **ranking dos grupos**. Tudo ao mesmo tempo, em todos os aparelhos.
 
 - **Funciona com 1, 2, 3, 4 ou 5 grupos.** Não precisa configurar nada: só entra no jogo o grupo que tiver alguém dentro.
 - **Cada aluno usa o próprio celular**, e o grupo inteiro mexe nas mesmas carteiras, ao vivo.
@@ -18,7 +18,7 @@ Não tem build nem instalação: é uma página `.html` + alguns arquivos `.js` 
 3. **Cada grupo monta as 2 carteiras.** Se quiser, o professor põe um tempo (5, 10 ou 15 minutos, com um botão de +1 min). Quando o tempo acaba, o jogo avisa, mas não trava ninguém.
 4. **Um aluno do grupo toca em Enviar as carteiras.** O grupo ganha o carimbo "Enviou" no projetor. Até o resultado sair, dá para voltar e mudar.
 5. **O professor toca em Revelar o resultado.** A contagem começa em todos os aparelhos juntos.
-6. **O ranking dos grupos** fica na tela, com a carteira campeã, a conta das carteiras de cada grupo e o que lembrar da aula.
+6. **O ranking dos grupos** fica na tela, com a carteira do grupo que venceu, quanto cada ativo rendeu, a conta das carteiras de cada grupo e o que lembrar da aula.
 7. **Nova partida** começa outra: os alunos voltam para a entrada com o nome e o grupo já preenchidos.
 
 **Sem professor.** Se ninguém abrir uma partida, os alunos caem na partida do dia, e um grupo que já enviou pode revelar o resultado para todos. Se o professor abrir a dele depois, o jogo convida os alunos a irem para ela, com as carteiras que já montaram.
@@ -42,7 +42,7 @@ Não tem build nem instalação: é uma página `.html` + alguns arquivos `.js` 
 - **Vale a melhor das duas carteiras** ("Vencerá o grupo que tiver a carteira com maior rentabilidade").
 - **Empate:** decide a outra carteira. Se ela também empatar, os grupos dividem a posição (1º, 1º, 3º).
 - **Quem não enviou** até a revelação entra com as carteiras que estiverem completas. Sem nenhuma completa, o grupo fica fora do ranking.
-- **Com um grupo só na aula**, quem disputa são as 2 carteiras dele: a final é entre a Carteira 1 e a Carteira 2.
+- **O ranking é sempre de um grupo contra o outro**, nunca de carteiras nem de ativos. Com um grupo só na aula não tem disputa: a revelação mostra os ativos e quanto o grupo rendeu.
 - **Depois da revelação**, nenhuma mudança conta (nem a de um celular que estava sem internet).
 
 ### Os ativos
@@ -87,16 +87,21 @@ A conta é feita em números inteiros, sem resto de vírgula. Assim, empate no r
 
 ### A revelação
 
-É o **ranking dos grupos**, do último lugar para o 1º. Depois da contagem, uma luz passa pelos grupos até parar em quem ficou em 5º; aparecem a carteira e a rentabilidade dele, e vem o 4º. Os 2 melhores fazem a final: mostrar o 2º antes entregaria quem venceu. Quem empata aparece junto.
+Depois da contagem, os **11 ativos abrem um por um**. Cada um aparece fechado, com os grupos que têm ele na carteira, e depois vira e mostra quanto rendeu ("R$ 1.000 viraram…"). Eles vão do que menos mexeu para o que mais mexeu, e por isso o Bitcoin fica por último.
 
-Dura 16 segundos com 1 ou 2 grupos, 23 com 3, 29 com 4 e 36 com 5.
+Ao lado, **a disputa dos grupos**: a cada ativo que abre, a barra de quem tem ele anda, os grupos trocam de lugar e o jogo avisa quem passou na frente. No fim aparece o grupo que venceu. Quem empata aparece junto.
+
+A disputa usa a melhor carteira de cada grupo, a mesma do ranking. A planilha só tem o resultado final de cada ativo, sem os valores mês a mês; por isso não há um gráfico no tempo.
+
+Dura de 40 a 50 segundos: o ativo que nenhum grupo tem passa mais rápido.
 
 Todos os aparelhos acertam o relógio pelo do servidor, então a sala inteira vê a mesma cena. Quem recarrega a página volta para o ponto certo. Com o professor, o som sai só do computador dele, e só ele pode pular a revelação (vale para todos).
 
 ### O resultado
 
-- **O ranking dos grupos**, um pódio com um degrau para cada um, a rentabilidade e a carteira que valeu.
-- **A carteira do grupo**, em anel. No projetor, é a campeã.
+- **O ranking dos grupos**, um pódio com um degrau para cada um, os nomes de quem é do grupo e a rentabilidade. Em cima, a diferença em dinheiro de um grupo para o outro.
+- **A carteira do grupo**, em anel. No projetor, é a do grupo que venceu.
+- **Quanto cada ativo rendeu**, na ordem do slide, e quanto virariam R$ 1.000 em cada um.
 - **As carteiras de cada grupo por dentro**: a conta igual à da planilha (abre quando toca no grupo).
 - **O que lembrar dessa aula**: os 4 pontos do slide.
 
@@ -190,13 +195,13 @@ frontend/
   js/montagem.js                a tela de montar as carteiras
   js/espera.js                  a tela de depois de enviar
   js/telao.js                   a tela do professor, no projetor
-  js/palco.js                   a tela da revelação
+  js/palco.js                   a tela da revelação: os ativos e a disputa dos grupos
   js/resultado.js               a tela do resultado e do ranking
   js/app.js                     liga tudo: decide qual tela aparece
 backend/
   js/carteira.js                os ativos, as rentabilidades, as regras e as contas
   js/partida.js                 quem está em qual grupo, a carteira do grupo e a hora da revelação
-  js/roteiro.js                 a ordem dos lugares e o tempo da revelação
+  js/roteiro.js                 a ordem dos ativos, a soma dos grupos e o tempo da revelação
 ```
 
 Os arquivos em `backend/js/` não tocam no DOM: são os dados e as contas.
